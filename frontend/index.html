@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Амтат — Өнөөдөр юу идэх вэ?</title>
+  <meta name="description" content="Бүх төрлийн хоолны жор нэг газар. Өөрийн жороо оруулаад бусадтай хуваалцаарай.">
+  <meta name="theme-color" content="#fffaf4">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23ffb35c'/%3E%3Cstop%20offset='1'%20stop-color='%23f26b0a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='32'%20height='32'%20rx='9'%20fill='url(%23g)'/%3E%3Cpath%20d='M11%2012.5c-2-2%202-3%200-5.5M16%2011.5c-2-2%202-3%200-6.5M21%2012.5c-2-2%202-3%200-5.5'%20fill='none'%20stroke='%23fff'%20stroke-width='1.8'%20stroke-linecap='round'/%3E%3Crect%20x='3.5'%20y='15'%20width='25'%20height='3'%20rx='1.5'%20fill='%23fff'/%3E%3Cpath%20d='M5.5%2017.5h21a10.5%2010.5%200%200%201-21%200z'%20fill='%23fff'/%3E%3Crect%20x='11'%20y='26.5'%20width='10'%20height='2.6'%20rx='1.3'%20fill='%23fff'/%3E%3Cpath%20d='M11.5%2021.5q4.5%203.8%209%200'%20fill='none'%20stroke='%23f26b0a'%20stroke-width='1.8'%20stroke-linecap='round'/%3E%3C/svg%3E">
+  <!-- the four stylesheets, in parallel (no @import chain) -->
+  <!-- light or dark is set before anything is drawn, so the page never flashes -->
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script>
+  <link rel="stylesheet" href="/css/tokens-primitive.css">
+  <link rel="stylesheet" href="/css/tokens-context.css">
+  <link rel="stylesheet" href="/css/tokens-brand.css">
+  <link rel="stylesheet" href="/css/app.css">
+  <!-- the font never blocks rendering: a matching system font shows first, Nunito swaps in -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..800&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..800&display=swap"></noscript>
+</head>
+<body>
+  <div id="app"></div>
+  <noscript><p style="padding:2rem;text-align:center">This site needs JavaScript. / Энэ сайт JavaScript шаардана.</p></noscript>
+
+  <!-- The app: every page is a component in js/views/ (markup) + js/features/ (behavior). This picks the one
+       for the current URL, draws it inside the shared shell (side rail, top bar, footer), then starts its behavior.
+       The server answers every page URL with this file. -->
+  <script type="module">
+    const COMMON = ["core/i18n", "data/messages", "core/theme", "core/site", "components/icons", "components/art", "components/logo", "components/search-bar", "components/site-header", "components/side-nav", "components/site-footer", "components/app-shell"];
+    const ROUTES = {
+      "/": { view: "home", feature: "home/home", deps: ["components/section-head", "components/category-card", "components/recipe-card", "data/recipes"] },
+      "/recipes": { view: "recipes", feature: "recipes/recipes", deps: ["components/category-card", "components/recipe-card", "data/recipes"] },
+    };
+
+    const path = location.pathname.replace(/\/+$/, "") || "/";
+    const { view, feature, deps = [] } = ROUTES[path] || { view: "not-found" };
+    const js = (name) => `/js/${name}.js`;
+    for (const name of new Set([`views/${view}`, feature && `features/${feature}`, ...COMMON, ...deps].filter(Boolean))) {
+      const link = document.createElement("link");
+      link.rel = "modulepreload";
+      link.href = js(name);
+      document.head.append(link);
+    }
+
+    try {
+      const [page, shell] = await Promise.all([import(js(`views/${view}`)), import(js("components/app-shell"))]);
+      document.title = page.meta.title;
+      document.querySelector('meta[name="description"]').content = page.meta.description;
+      document.getElementById("app").innerHTML = shell.appShell(page.main);
+      shell.initAppShell();
+      if (feature) (await import(js(`features/${feature}`))).init();
+      // the page is drawn after load, so an address like /#popular is scrolled to by hand
+      if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+    } catch (err) {
+      console.error(err);
+      document.getElementById("app").textContent = "Something went wrong. Please reload. / Алдаа гарлаа. Хуудсаа дахин ачаална уу.";
+    }
+  </script>
+</body>
+</html>
