@@ -1,88 +1,109 @@
 /* 2/4 CONTEXT — meaning: which primitive plays which role (text, surface, action …).
    Colors come in two sets: light (the default) and dark (data-theme="dark" on <html>). An element with
    data-theme="light" inside a dark page keeps the light set — the home banner uses it. */
+@layer tokens.context {
+  :root {
+    --page-gutter: clamp(1rem, 3.5vw, 2.25rem);
+    --page-max-width: 1500px;
+    --rail-width: var(--size-rail);
 
-:root {
-  --page-gutter: clamp(1rem, 3.5vw, 2.25rem);
-  --page-max-width: 1500px;
-  --rail-width: var(--size-rail);
+    --text-font-family: var(--font-family-sans);
+    --text-body-size: var(--font-size-2);
+    --text-caption-size: var(--font-size-1);
+    --text-lede-size: var(--font-size-fluid-lede);
+    --text-heading-size: var(--font-size-fluid-heading);
+    --text-title-size: var(--font-size-fluid-title);
 
-  --text-font-family: var(--font-family-sans);
-  --text-body-size: var(--font-size-2);
-  --text-caption-size: var(--font-size-1);
-  --text-lede-size: var(--font-size-fluid-lede);
-  --text-heading-size: var(--font-size-fluid-heading);
-  --text-title-size: var(--font-size-fluid-title);
+    --surface-radius: var(--radius-3);
+    --surface-glass-blur: var(--blur-1);
+    --action-height: 3rem;
+  }
 
-  --surface-radius: var(--radius-3);
-  --surface-glass-blur: var(--blur-1);
-  --action-height: 3rem;
-}
+  :root, [data-theme="light"] {
+    color-scheme: light;
 
-:root, [data-theme="light"] {
-  color-scheme: light;
+    --page-bg: var(--cream-50);
+    --text-body-color: var(--ink-900);
+    --text-title-color: var(--ink-900);
+    --text-muted-color: var(--ink-700);
+    --text-accent-color: var(--orange-700);
 
-  --page-bg: var(--cream-50);
-  --text-body-color: var(--ink-900);
-  --text-title-color: var(--ink-900);
-  --text-muted-color: var(--ink-700);
-  --text-accent-color: var(--orange-700);
+    /* cards, panels, the bars */
+    --surface-solid: var(--white);
+    --surface-sand: var(--cream-100);
+    --surface-border: var(--ink-900-08);
+    --surface-shadow: var(--shadow-1);
+    --surface-shadow-hover: var(--shadow-2);
+    --surface-glass-bg: rgb(255 250 244 / 0.58);
+    --glass-border: rgb(255 255 255 / 0.7);
+    --chip-bg: rgb(255 255 255 / 0.65);
+    --glass-card-bg: rgb(255 255 255 / 0.55);
 
-  /* cards, panels, the bars */
-  --surface-solid: var(--white);
-  --surface-sand: var(--cream-100);
-  --surface-border: var(--ink-900-08);
-  --surface-shadow: var(--shadow-1);
-  --surface-shadow-hover: var(--shadow-2);
-  --surface-glass-bg: rgb(255 250 244 / 0.58);
-  --glass-border: rgb(255 255 255 / 0.7);
-  --chip-bg: rgb(255 255 255 / 0.65);
-  --glass-card-bg: rgb(255 255 255 / 0.55);
+    /* the main button is solid warm ink; the accent button is orange */
+    --action-primary-bg: var(--ink-900);
+    --action-primary-bg-hover: var(--ink-800);
+    --action-primary-text: var(--cream-50);
+    --action-accent-text: var(--white);
+    --action-hover-bg: var(--ink-900-08);
+    --action-soft-bg: var(--white);
 
-  /* the main button is solid warm ink; the accent button is orange */
-  --action-primary-bg: var(--ink-900);
-  --action-primary-bg-hover: var(--ink-800);
-  --action-primary-text: var(--cream-50);
-  --action-accent-text: var(--white);
-  --action-hover-bg: var(--ink-900-08);
-  --action-soft-bg: var(--white);
+    --nav-active-bg: var(--ink-900);
+    --nav-active-text: var(--cream-50);
 
-  --nav-active-bg: var(--ink-900);
-  --nav-active-text: var(--cream-50);
+    --rating-star-color: var(--star-gold);
+    --focus-ring: 0 0 0 3px rgb(255 138 31 / 0.55);
+    --focus-color: var(--orange-600);
 
-  --rating-star-color: var(--star-gold);
-  --focus-ring: 0 0 0 3px rgb(255 138 31 / 0.55);
-}
+    /* form fields and warnings */
+    --field-bg: var(--white);
+    --field-border: rgb(43 33 27 / 0.16);
+    --field-border-hover: rgb(43 33 27 / 0.3);
+    --danger-text: var(--hue-berry-4);
+    --danger-bg: var(--hue-berry-1);
+    --danger-solid: #c6284f;
+    --success-text: var(--hue-sage-4);
+    --success-bg: var(--hue-sage-1);
+  }
 
-[data-theme="light"] { color: var(--text-body-color); }
+  [data-theme="light"] { color: var(--text-body-color); }
 
-[data-theme="dark"] {
-  color-scheme: dark;
+  [data-theme="dark"] {
+    color-scheme: dark;
 
-  --page-bg: var(--night-900);
-  --text-body-color: var(--cream-100);
-  --text-title-color: var(--cream-50);
-  --text-muted-color: var(--sand-300);
-  --text-accent-color: var(--orange-500);
+    --page-bg: var(--night-900);
+    --text-body-color: var(--cream-100);
+    --text-title-color: var(--cream-50);
+    --text-muted-color: var(--sand-300);
+    --text-accent-color: var(--orange-500);
 
-  --surface-solid: var(--night-800);
-  --surface-sand: var(--night-600);
-  --surface-border: rgb(255 243 231 / 0.1);
-  --surface-glass-bg: rgb(30 24 19 / 0.55);
-  --glass-border: rgb(255 243 231 / 0.14);
-  --chip-bg: rgb(255 243 231 / 0.09);
-  --glass-card-bg: rgb(52 42 33 / 0.5);
+    --surface-solid: var(--night-800);
+    --surface-sand: var(--night-600);
+    --surface-border: rgb(255 243 231 / 0.1);
+    --surface-glass-bg: rgb(30 24 19 / 0.55);
+    --glass-border: rgb(255 243 231 / 0.14);
+    --chip-bg: rgb(255 243 231 / 0.09);
+    --glass-card-bg: rgb(52 42 33 / 0.5);
 
-  /* the main button turns light on a dark page */
-  --action-primary-bg: var(--cream-50);
-  --action-primary-bg-hover: var(--cream-200);
-  --action-primary-text: var(--ink-900);
-  --action-hover-bg: rgb(255 243 231 / 0.08);
-  --action-soft-bg: var(--night-700);
+    /* the main button turns light on a dark page */
+    --action-primary-bg: var(--cream-50);
+    --action-primary-bg-hover: var(--cream-200);
+    --action-primary-text: var(--ink-900);
+    --action-hover-bg: rgb(255 243 231 / 0.08);
+    --action-soft-bg: var(--night-700);
 
-  --nav-active-bg: var(--cream-50);
-  --nav-active-text: var(--ink-900);
+    --nav-active-bg: var(--cream-50);
+    --nav-active-text: var(--ink-900);
 
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 26px -12px rgb(0 0 0 / 0.6);
-  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 44px -18px rgb(0 0 0 / 0.7);
+    --focus-color: var(--orange-500);
+    --field-bg: var(--night-700);
+    --field-border: rgb(255 243 231 / 0.16);
+    --field-border-hover: rgb(255 243 231 / 0.32);
+    --danger-text: #ff9db4;
+    --danger-bg: rgb(242 122 150 / 0.14);
+    --success-text: #9fd49f;
+    --success-bg: rgb(120 178 122 / 0.16);
+
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 26px -12px rgb(0 0 0 / 0.6);
+    --shadow-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 44px -18px rgb(0 0 0 / 0.7);
+  }
 }

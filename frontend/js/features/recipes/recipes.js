@@ -1,58 +1,39 @@
-// Recipes page behavior: the address (?q=…&cat=…&sort=…) decides what shows; search, category and sort update it and the cards.
-import { initSaveButtons, initRecipeCards } from "../../components/recipe-card.js";
+// Recipes page behavior: typing, a category or an order updates the address and shows the matching cards, in
+// order. The cards are drawn once by the view; here they are only hidden, shown and moved (no redraw).
+import { filterRecipes, toQuery } from "../../core/filter.js";
+import { initScrollers } from "../../components/category-card.js";
+import { countText } from "../../views/recipes.js";
 
-const SORTS = {
-  new: (a, b) => a.i - b.i,
-  quick: (a, b) => a.minutes - b.minutes || a.i - b.i,
-  rating: (a, b) => b.rating - a.rating || a.i - b.i,
-};
-
-export function init() {
-  initSaveButtons();
-  initRecipeCards();
-
+export function init({ data }) {
+  const { recipes } = data;
+  const state = { ...data.state };
   const grid = document.querySelector("[data-recipes]");
   const input = document.querySelector(".search__input");
-  const chips = [...document.querySelectorAll(".cat-chip")];
-  const sorts = [...document.querySelectorAll(".sort__btn")];
+  const count = document.querySelector("[data-count]");
   const empty = document.querySelector("[data-empty]");
-  const cards = [...grid.children].map((el, i) => ({ el, i, minutes: +el.dataset.minutes, rating: +el.dataset.rating }));
-
-  const params = new URLSearchParams(location.search);
-  const state = {
-    q: params.get("q") || "",
-    cat: chips.some((c) => c.dataset.cat === params.get("cat")) ? params.get("cat") : "all",
-    sort: params.get("sort") in SORTS ? params.get("sort") : "new",
-  };
-  input.value = state.q;
+  const cards = new Map([...grid.querySelectorAll(".recipe-card")].map((el) => [el.dataset.id, el]));
+  initScrollers();
 
   const apply = () => {
-    const q = state.q.trim().toLowerCase();
-    let shown = 0;
-    for (const card of cards) {
-      const { tags, title } = card.el.dataset;
-      card.el.hidden = !((state.cat === "all" || tags.split(" ").includes(state.cat)) && title.includes(q));
-      if (!card.el.hidden) shown++;
-    }
-    grid.append(...[...cards].sort(SORTS[state.sort]).map((c) => c.el));
-    empty.hidden = shown > 0;
-    for (const c of chips) c.setAttribute("aria-pressed", String(c.dataset.cat === state.cat));
-    for (const s of sorts) s.setAttribute("aria-pressed", String(s.dataset.sort === state.sort));
-    const next = new URLSearchParams();
-    if (state.q.trim()) next.set("q", state.q.trim());
-    if (state.cat !== "all") next.set("cat", state.cat);
-    if (state.sort !== "new") next.set("sort", state.sort);
-    history.replaceState(null, "", next.size ? `?${next}` : location.pathname);
+    const shown = filterRecipes(recipes, state);
+    const on = new Set(shown.map((r) => r.id));
+    for (const [id, el] of cards) el.hidden = !on.has(id);
+    grid.append(...shown.map((r) => cards.get(r.id)));
+    empty.hidden = shown.length > 0;
+    count.textContent = countText(shown.length);
+    for (const c of document.querySelectorAll(".cat-chip")) c.setAttribute("aria-pressed", String(c.dataset.cat === state.cat));
+    for (const s of document.querySelectorAll("[data-sort]")) s.setAttribute("aria-pressed", String(s.dataset.sort === state.sort));
+    history.replaceState(null, "", location.pathname + toQuery(state));
   };
 
-  document.querySelector(".cat-grid").addEventListener("click", (e) => {
+  document.querySelector(".cat-row").addEventListener("click", (e) => {
     const chip = e.target.closest(".cat-chip");
     if (!chip) return;
     state.cat = chip.dataset.cat;
     apply();
   });
-  document.querySelector(".sort").addEventListener("click", (e) => {
-    const btn = e.target.closest(".sort__btn");
+  document.querySelector(".segmented").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-sort]");
     if (!btn) return;
     state.sort = btn.dataset.sort;
     apply();
@@ -63,7 +44,13 @@ export function init() {
   });
   document.querySelector(".search").addEventListener("submit", (e) => {
     e.preventDefault();
-    apply();
+    input.blur(); // closes the phone keyboard so the results can be seen
   });
-  apply();
+  document.querySelector("[data-reset]").addEventListener("click", () => {
+    Object.assign(state, { q: "", cat: "all" });
+    input.value = "";
+    apply();
+    document.querySelector('.cat-chip[data-cat="all"]').scrollIntoView({ block: "nearest", inline: "center" });
+    input.focus();
+  });
 }

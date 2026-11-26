@@ -1,12 +1,12 @@
-// Home page behavior: save buttons, the category chips, and the WebGL burger. The page is drawn by views/home.js.
-import { initSaveButtons, initRecipeCards } from "../../components/recipe-card.js";
+// Home page behavior: the category chips and the WebGL burger. The page is drawn by views/home.js; save buttons
+// and cards are started by the shell.
+import { initScrollers } from "../../components/category-card.js";
 
 export function init() {
-  initSaveButtons();
-  initRecipeCards();
+  initScrollers();
 
   // a category opens the Recipes page filtered by it (the search field submits there on its own)
-  document.querySelector(".cat-grid").addEventListener("click", (e) => {
+  document.querySelector(".cat-row").addEventListener("click", (e) => {
     const chip = e.target.closest(".cat-chip");
     if (chip) location.href = chip.dataset.cat === "all" ? "/recipes" : `/recipes?cat=${chip.dataset.cat}`;
   });

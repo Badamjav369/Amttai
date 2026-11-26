@@ -24,19 +24,42 @@
   <div id="app"></div>
   <noscript><p style="padding:2rem;text-align:center">This site needs JavaScript. / Энэ сайт JavaScript шаардана.</p></noscript>
 
-  <!-- The app: every page is a component in js/views/ (markup) + js/features/ (behavior). This picks the one
-       for the current URL, draws it inside the shared shell (side rail, top bar, footer), then starts its behavior.
-       The server answers every page URL with this file. -->
+  <!-- The app: every page is a view in js/views/ (async: loads its data, returns the markup) + a feature in
+       js/features/ (behavior). This finds the route for the URL, draws the view inside the shared shell (side rail,
+       top bar, footer), then starts its feature. The server answers every page URL with this file. -->
   <script type="module">
-    const COMMON = ["core/i18n", "data/messages", "core/theme", "core/site", "components/icons", "components/art", "components/logo", "components/search-bar", "components/site-header", "components/side-nav", "components/site-footer", "components/app-shell"];
-    const ROUTES = {
-      "/": { view: "home", feature: "home/home", deps: ["components/section-head", "components/category-card", "components/recipe-card", "data/recipes"] },
-      "/recipes": { view: "recipes", feature: "recipes/recipes", deps: ["components/category-card", "components/recipe-card", "data/recipes"] },
-    };
+    const COMMON = ["core/i18n", "data/messages", "core/html", "core/theme", "core/site", "core/me", "core/api", "components/icons", "components/art", "components/logo", "components/toast", "components/recipe-card", "components/site-header", "components/side-nav", "components/site-footer", "components/app-shell"];
+    // [path pattern, view, feature, extra modules to preload]. ":id" matches one part of the address.
+    const ROUTES = [
+      ["/", "home", "home/home", ["components/section-head", "components/search-bar", "components/category-card", "data/categories"]],
+      ["/recipes", "recipes", "recipes/recipes", ["components/search-bar", "components/category-card", "data/categories"]],
+      ["/recipe/new", "recipe-new", "recipe-new/recipe-new", ["core/recipe-rules", "data/categories", "components/dialog"]],
+      ["/recipe/:id", "recipe", "recipe/recipe", ["core/format", "components/section-head", "components/dialog"]],
+      ["/saved", "saved", "saved/saved", ["components/section-head"]],
+      ["/profile", "profile", "profile/profile", ["components/section-head", "components/dialog"]],
+    ];
 
     const path = location.pathname.replace(/\/+$/, "") || "/";
-    const { view, feature, deps = [] } = ROUTES[path] || { view: "not-found" };
+    const match = (pattern) => {
+      const want = pattern.split("/"), got = path.split("/"), params = {};
+      if (want.length !== got.length) return null;
+      for (let i = 0; i < want.length; i++) {
+        if (want[i].startsWith(":")) params[want[i].slice(1)] = decodeURIComponent(got[i]);
+        else if (want[i] !== got[i]) return null;
+      }
+      return params;
+    };
+    let route = null, params = {};
+    for (const r of ROUTES) if ((params = match(r[0]))) { route = r; break; }
+    const [, view = "not-found", feature = null, deps = []] = route || [];
     const js = (name) => `/js/${name}.js`;
+    // the data a page needs starts downloading now, together with its modules (core/api.js picks it up)
+    const data = view === "not-found" || view === "recipe-new" ? [] : ["/api/recipes", params?.id && `/api/recipes/${encodeURIComponent(params.id)}`];
+    for (const href of data.filter(Boolean)) {
+      const link = document.createElement("link");
+      Object.assign(link, { rel: "preload", as: "fetch", href, crossOrigin: "anonymous" });
+      document.head.append(link);
+    }
     for (const name of new Set([`views/${view}`, feature && `features/${feature}`, ...COMMON, ...deps].filter(Boolean))) {
       const link = document.createElement("link");
       link.rel = "modulepreload";
@@ -45,12 +68,21 @@
     }
 
     try {
-      const [page, shell] = await Promise.all([import(js(`views/${view}`)), import(js("components/app-shell"))]);
-      document.title = page.meta.title;
-      document.querySelector('meta[name="description"]').content = page.meta.description;
-      document.getElementById("app").innerHTML = shell.appShell(page.main);
+      const [shell, pageModule] = await Promise.all([import(js("components/app-shell")), import(js(`views/${view}`))]);
+      let page, start = feature;
+      try {
+        page = await pageModule.view(params || {});
+      } catch (err) {
+        if (err?.status !== 404) console.error(err);
+        start = null;
+        // a recipe that does not exist is a "not found" page; anything else (offline, server down) offers a retry
+        page = err?.status === 404 ? await (await import(js("views/not-found"))).view() : (await import(js("views/problem"))).view(err);
+      }
+      document.title = page.title;
+      document.querySelector('meta[name="description"]').content = page.description;
+      document.getElementById("app").innerHTML = shell.appShell(page.html, path);
       shell.initAppShell();
-      if (feature) (await import(js(`features/${feature}`))).init();
+      if (start) (await import(js(`features/${start}`))).init({ params, data: page.data });
       // the page is drawn after load, so an address like /#popular is scrolled to by hand
       if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
     } catch (err) {

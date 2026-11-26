@@ -1,10 +1,12 @@
-// The search field, a page block (the home page puts it at the top of the categories). Submitting opens the Recipes page with the results.
+// The search field. On its own (the home page) it opens the Recipes page with the results; the Recipes page
+// filters as you type.
 import { t } from "../core/i18n.js";
+import { html } from "../core/html.js";
 import { icon } from "./icons.js";
 
-export const searchBar = () => `
+export const searchBar = (value = "") => html`
 <form class="search" role="search" action="/recipes">
-  <input class="search__input" type="search" name="q" placeholder="${t("search.placeholder")}" aria-label="${t("search.label")}" autocomplete="off">
-  <button class="search__submit" type="submit" aria-label="${t("search.submit")}">${icon("search")}</button>
+  <span class="search__icon">${icon("search")}</span>
+  <input class="search__input" type="search" name="q" value="${value}" placeholder="${t("search.placeholder")}" aria-label="${t("search.label")}" autocomplete="off" enterkeyhint="search">
+  <button class="search__submit btn btn--accent" type="submit">${t("search.submit")}</button>
 </form>`;
-

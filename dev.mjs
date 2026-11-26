@@ -2,8 +2,9 @@
 //   - frontend and backend on ONE port, in ONE process. No wrangler, no second terminal, no dependencies:
 //     it starts in a fraction of a second.
 //   - serves ./frontend and live-reloads the page when a file changes
-//   - /api/* goes to backend/index.js (a Worker: export default { fetch }) when that file exists, called
-//     right here in the same process. Until the backend is built it answers 501.
+//   - /api/* goes to backend/index.js (the Worker), called right here in the same process, with local stand-ins
+//     for its bindings (scripts/local-bindings.mjs): DB = SQLite file .data/dev.sqlite (migrations applied on
+//     start), MEDIA = the folder .data/media. Delete .data/ to start again from the starter recipes.
 //   - every page URL (/recipes, /login …) gets index.html: the app in it draws the page
 //   - text files are compressed (brotli/gzip) like on Cloudflare. `npm run lh` runs with --prod: no live
 //     reload and cache headers, which is how to run it for a Lighthouse test.
@@ -14,9 +15,12 @@ import { createHash } from "node:crypto";
 import { existsSync, watch } from "node:fs";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { openD1, openR2 } from "./scripts/local-bindings.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL("./frontend", import.meta.url)));
 const BACKEND = fileURLToPath(new URL("./backend/index.js", import.meta.url));
+const DATA = fileURLToPath(new URL("./.data", import.meta.url));
+const MIGRATIONS = fileURLToPath(new URL("./db/migrations", import.meta.url));
 const PORT = Number(process.env.PORT) || 5173;
 const LIVE = !process.argv.includes("--prod");
 
@@ -31,6 +35,7 @@ const TYPES = {
   ".jpg": "image/jpeg",
   ".webp": "image/webp",
   ".avif": "image/avif",
+  ".jpeg": "image/jpeg",
   ".ico": "image/x-icon",
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
@@ -47,9 +52,9 @@ if (LIVE) {
   });
 }
 
-// the backend, in this process. Bindings (DB, MEDIA …) are added to `env` when the backend needs them.
+// the backend, in this process, with the same binding names as wrangler.jsonc
 const worker = existsSync(BACKEND) ? (await import(pathToFileURL(BACKEND).href)).default : null;
-const env = {};
+const env = worker ? { DB: openD1(join(DATA, "dev.sqlite"), MIGRATIONS), MEDIA: openR2(join(DATA, "media")) } : {};
 const ctx = { waitUntil: (p) => Promise.resolve(p).catch(console.error), passThroughOnException() {} };
 
 async function api(req, res) {
@@ -115,4 +120,4 @@ http
       res.writeHead(404, { "content-type": "text/plain" }).end("Not found");
     }
   })
-  .listen(PORT, () => console.log(`Амтат → http://localhost:${PORT}  (${LIVE ? "dev, live reload" : "prod-like, for Lighthouse"}; API ${worker ? "from backend/index.js" : "not built yet"})`));
+  .listen(PORT, () => console.log(`Амтат → http://localhost:${PORT}  (${LIVE ? "dev, live reload" : "prod-like, for Lighthouse"}; API ${worker ? "backend/index.js + .data/" : "not built yet"})`));

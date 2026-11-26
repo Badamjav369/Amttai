@@ -1,3 +1,5 @@
+import { raw } from "../core/html.js";
+
 // Food pictures, drawn in code: one hidden sprite, drawn once; every card uses <use href="#art-…">.
 // Use with: art("poke"). Bowls are seen from above, the way a photo of a dish is taken; the piles of food are
 // placed by a small seeded random generator, so every bowl looks hand-made but is always the same.
@@ -210,9 +212,9 @@ const DEFS = `<defs>
 </defs>`;
 
 // put this once in the page; the pictures below point at it
-export const ART_SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${DEFS}${Object.entries(SYMBOLS)
+export const ART_SPRITE = raw(`<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">${DEFS}${Object.entries(SYMBOLS)
   .map(([id, body]) => `<symbol id="art-${id}" viewBox="0 0 120 120">${body}</symbol>`)
-  .join("")}</svg>`;
+  .join("")}</svg>`);
 
 export const art = (name, className = "art") =>
-  `<svg class="${className}" viewBox="0 0 120 120" aria-hidden="true"><use href="#art-${name}"/></svg>`;
+  raw(`<svg class="${className}" viewBox="0 0 120 120" aria-hidden="true"><use href="#art-${name}"/></svg>`);

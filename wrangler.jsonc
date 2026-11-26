@@ -1,12 +1,22 @@
-// One Cloudflare config for the whole product. For now it is the static site only.
-// When the backend is built, add here: "main": "backend/index.js", "run_worker_first": ["/api/*"] inside
-// "assets", and the D1 / R2 bindings with their real ids.
+// One Cloudflare config for the whole product: one Worker that serves frontend/ and answers /api/*.
+// First deploy: create the database and the bucket once, put the database_id below, then migrate and deploy:
+//   npx wrangler d1 create food-recipe-db
+//   npx wrangler r2 bucket create food-recipe-media
+//   npm run db:migrate && npm run deploy
+// `npm run dev` does not need any of this: it uses local stand-ins (scripts/local-bindings.mjs).
 {
   "name": "food-recipe",
+  "main": "backend/index.js",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./frontend",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
   },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "food-recipe-db", "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create", "migrations_dir": "db/migrations" }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "food-recipe-media" }],
   "observability": { "enabled": true }
 }

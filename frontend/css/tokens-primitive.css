@@ -1,87 +1,95 @@
 /* 1/4 PRIMITIVE — raw values only: no meaning, no brand. Everything else is built from these. */
-:root {
-  /* color families: 1 soft tint, 2 stronger tint, 3 main accent, 4 deep ink */
-  --hue-peach-1: #fff0dc;
-  --hue-peach-2: #ffd7a6;
-  --hue-peach-3: #ff9f40;
-  --hue-peach-4: #b25400;
+/* Cascade order for the whole site, declared once here (this file loads first). A later layer wins over an
+   earlier one whatever the selector's specificity, so rules stay single-class and never need !important. */
+@layer tokens.primitive, tokens.context, tokens.brand, base, components, pages, utilities;
 
-  --hue-sage-1: #e7f3e1;
-  --hue-sage-2: #c4e3bb;
-  --hue-sage-3: #78b27a;
-  --hue-sage-4: #2f6a3b;
+@layer tokens.primitive {
+  :root {
+    /* color families: 1 soft tint, 2 stronger tint, 3 main accent, 4 deep ink */
+    --hue-peach-1: #fff0dc;
+    --hue-peach-2: #ffd7a6;
+    --hue-peach-3: #ff9f40;
+    --hue-peach-4: #b25400;
 
-  --hue-butter-1: #fff1c9;
-  --hue-butter-2: #ffe08f;
-  --hue-butter-3: #f5b942;
-  --hue-butter-4: #8a5a00;
+    --hue-sage-1: #e7f3e1;
+    --hue-sage-2: #c4e3bb;
+    --hue-sage-3: #78b27a;
+    --hue-sage-4: #2f6a3b;
 
-  --hue-berry-1: #ffe4ea;
-  --hue-berry-2: #ffc0cf;
-  --hue-berry-3: #f27a96;
-  --hue-berry-4: #a3234a;
+    --hue-butter-1: #fff1c9;
+    --hue-butter-2: #ffe08f;
+    --hue-butter-3: #f5b942;
+    --hue-butter-4: #8a5a00;
 
-  --hue-sky-1: #e2f0ff;
-  --hue-sky-2: #bcdaff;
-  --hue-sky-3: #6fa8ee;
-  --hue-sky-4: #1f4f93;
+    --hue-berry-1: #ffe4ea;
+    --hue-berry-2: #ffc0cf;
+    --hue-berry-3: #f27a96;
+    --hue-berry-4: #a3234a;
 
-  --hue-lavender-1: #efe8ff;
-  --hue-lavender-2: #d8c9ff;
-  --hue-lavender-3: #a58af2;
-  --hue-lavender-4: #4f35a1;
+    --hue-sky-1: #e2f0ff;
+    --hue-sky-2: #bcdaff;
+    --hue-sky-3: #6fa8ee;
+    --hue-sky-4: #1f4f93;
 
-  /* warm neutrals */
-  --cream-50: #fffaf4;
-  --cream-100: #fff3e7;
-  --cream-200: #f6e6d5;
-  --ink-900: #2b211b;
-  --ink-800: #3b2d25;
-  --ink-700: #5c4a3f;
-  --ink-900-08: rgb(43 33 27 / 0.08);
-  --night-900: #14100c;
-  --night-800: #1e1813;
-  --night-700: #29211a;
-  --night-600: #362b22;
-  --sand-300: #cdbcab;
-  --white: #ffffff;
-  --orange-500: #ff8a1f;
-  --orange-600: #f26b0a;
-  --orange-700: #b9500a;
-  --star-gold: #f2a516;
+    --hue-lavender-1: #efe8ff;
+    --hue-lavender-2: #d8c9ff;
+    --hue-lavender-3: #a58af2;
+    --hue-lavender-4: #4f35a1;
 
-  /* sizes */
-  --size-rail: 6.7rem;
+    /* warm neutrals */
+    --cream-50: #fffaf4;
+    --cream-100: #fff3e7;
+    --cream-200: #f6e6d5;
+    --ink-900: #2b211b;
+    --ink-800: #3b2d25;
+    --ink-700: #5c4a3f;
+    --ink-900-08: rgb(43 33 27 / 0.08);
+    --night-900: #14100c;
+    --night-800: #1e1813;
+    --night-700: #29211a;
+    --night-600: #362b22;
+    --sand-300: #cdbcab;
+    --white: #ffffff;
+    --orange-500: #ff8a1f;
+    --orange-600: #f26b0a;
+    --orange-700: #b9500a;
+    --star-gold: #f2a516;
 
-  --radius-1: 0.65rem;
-  --radius-2: 1.05rem;
-  --radius-3: 1.45rem;
-  --radius-4: 1.85rem;
-  --radius-ctrl: 1.25rem; /* bars, boxes, search */
-  --radius-btn: 0.95rem; /* buttons and their icon badges */
-  --radius-chip: 0.7rem; /* small tags */
-  --blur-1: 14px;
+    /* sizes */
+    --size-rail: 6.7rem;
 
-  /* soft shadows, tinted warm */
-  --shadow-1: 0 1px 2px rgb(90 50 20 / 0.06), 0 10px 26px -12px rgb(120 70 40 / 0.2);
-  --shadow-2: 0 2px 4px rgb(90 50 20 / 0.06), 0 24px 44px -18px rgb(120 70 40 / 0.32);
-  --shadow-orange: 0 12px 24px -10px rgb(242 107 10 / 0.6);
+    --radius-1: 0.65rem;
+    --radius-2: 1.05rem;
+    --radius-3: 1.45rem;
+    --radius-4: 1.85rem;
+    --radius-ctrl: 1.25rem; /* bars, boxes, search */
+    --radius-btn: 0.95rem; /* buttons and their icon badges */
+    --radius-chip: 0.7rem; /* small tags */
+    --blur-1: 14px;
 
-  /* type: Nunito, a soft rounded font; it has the Mongolian Cyrillic letters Ө and Ү */
-  --font-family-sans: "Nunito", "Nunito Fallback", "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, sans-serif;
-  --font-size-1: 0.82rem;
-  --font-size-2: 1rem;
-  --font-size-3: 1.15rem;
-  --font-size-fluid-lede: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
-  --font-size-fluid-heading: clamp(1.25rem, 1.1rem + 0.7vw, 1.6rem);
-  --font-size-fluid-title: clamp(1.8rem, 5.4cqw, 3.7rem); /* cqw: follows the width of the banner it is in */
+    /* soft shadows, tinted warm */
+    --shadow-1: 0 1px 2px rgb(90 50 20 / 0.06), 0 10px 26px -12px rgb(120 70 40 / 0.2);
+    --shadow-2: 0 2px 4px rgb(90 50 20 / 0.06), 0 24px 44px -18px rgb(120 70 40 / 0.32);
+    --shadow-orange: 0 12px 24px -10px rgb(242 107 10 / 0.6);
 
-  /* motion */
-  --duration-1: 0.18s;
-  --duration-2: 0.35s;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    /* type: Nunito, a soft rounded font; it has the Mongolian Cyrillic letters Ө and Ү */
+    --font-family-sans: "Nunito", "Nunito Fallback", "Segoe UI", ui-sans-serif, system-ui, -apple-system, Roboto, sans-serif;
+    --font-size-1: 0.82rem;
+    --font-size-2: 1rem;
+    --font-size-3: 1.15rem;
+    --font-size-fluid-lede: clamp(1rem, 0.95rem + 0.3vw, 1.15rem);
+    --font-size-fluid-heading: clamp(1.25rem, 1.1rem + 0.7vw, 1.6rem);
+    --font-size-fluid-title: clamp(1.8rem, 5.4cqw, 3.7rem); /* cqw: follows the width of the banner it is in */
+
+    /* motion */
+    --duration-1: 0.18s;
+    --duration-2: 0.35s;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
 }
 
+/* @font-face is not part of the cascade, so it sits outside the layer */
 /* the system font that stands in until Nunito arrives, sized to match it so the text does not jump */
 @font-face {
   font-family: "Nunito Fallback";

@@ -1,46 +1,52 @@
 /* 3/4 BRAND — Амтат's colors: six soft tones (4 shades of one family each). Put data-tone="…" on any
    element and everything inside (pictures, tiles, chips) takes that tone. */
+@layer tokens.brand {
+  :root {
+    /* default tone, for elements without data-tone */
+    --art-1: var(--hue-peach-1);
+    --art-2: var(--hue-peach-2);
+    --art-3: var(--hue-peach-3);
+    --art-4: var(--hue-peach-4);
 
-:root {
-  /* default tone, for elements without data-tone */
-  --art-1: var(--hue-peach-1);
-  --art-2: var(--hue-peach-2);
-  --art-3: var(--hue-peach-3);
-  --art-4: var(--hue-peach-4);
+    --brand-mark-bg: linear-gradient(135deg, var(--hue-peach-3), var(--orange-500));
+    /* the big warm banner on the home page */
+    --hero-bg: linear-gradient(125deg, rgb(255 215 166 / 0.8) 0%, rgb(255 186 107 / 0.72) 55%, rgb(255 154 61 / 0.7) 130%);
+    --page-glow:
+      radial-gradient(ellipse 50% 42% at 12% 8%, rgb(255 140 50 / 0.42), transparent 70%),
+      radial-gradient(ellipse 42% 38% at 92% 14%, rgb(255 190 80 / 0.42), transparent 70%),
+      radial-gradient(ellipse 38% 34% at 70% 48%, rgb(255 120 90 / 0.22), transparent 70%),
+      radial-gradient(ellipse 46% 40% at 6% 70%, rgb(255 170 100 / 0.32), transparent 70%),
+      radial-gradient(ellipse 44% 38% at 88% 92%, rgb(255 140 60 / 0.34), transparent 70%),
+      radial-gradient(ellipse 36% 30% at 40% 100%, rgb(255 205 120 / 0.3), transparent 70%);
+    --hero-glow: radial-gradient(circle, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 68%);
+  }
 
-  --brand-mark-bg: linear-gradient(135deg, var(--hue-peach-3), var(--orange-500));
-  /* the big warm banner on the home page */
-  --hero-bg: linear-gradient(125deg, rgb(255 215 166 / 0.8) 0%, rgb(255 186 107 / 0.72) 55%, rgb(255 154 61 / 0.7) 130%);
-  --page-glow:
-    radial-gradient(ellipse 50% 42% at 12% 8%, rgb(255 140 50 / 0.42), transparent 70%),
-    radial-gradient(ellipse 42% 38% at 92% 14%, rgb(255 190 80 / 0.42), transparent 70%),
-    radial-gradient(ellipse 38% 34% at 70% 48%, rgb(255 120 90 / 0.22), transparent 70%),
-    radial-gradient(ellipse 46% 40% at 6% 70%, rgb(255 170 100 / 0.32), transparent 70%),
-    radial-gradient(ellipse 44% 38% at 88% 92%, rgb(255 140 60 / 0.34), transparent 70%),
-    radial-gradient(ellipse 36% 30% at 40% 100%, rgb(255 205 120 / 0.3), transparent 70%);
-  --hero-glow: radial-gradient(circle, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 68%);
-}
+  [data-tone="peach"] { --art-1: var(--hue-peach-1); --art-2: var(--hue-peach-2); --art-3: var(--hue-peach-3); --art-4: var(--hue-peach-4); }
+  [data-tone="sage"] { --art-1: var(--hue-sage-1); --art-2: var(--hue-sage-2); --art-3: var(--hue-sage-3); --art-4: var(--hue-sage-4); }
+  [data-tone="butter"] { --art-1: var(--hue-butter-1); --art-2: var(--hue-butter-2); --art-3: var(--hue-butter-3); --art-4: var(--hue-butter-4); }
+  [data-tone="berry"] { --art-1: var(--hue-berry-1); --art-2: var(--hue-berry-2); --art-3: var(--hue-berry-3); --art-4: var(--hue-berry-4); }
+  [data-tone="sky"] { --art-1: var(--hue-sky-1); --art-2: var(--hue-sky-2); --art-3: var(--hue-sky-3); --art-4: var(--hue-sky-4); }
+  [data-tone="lavender"] { --art-1: var(--hue-lavender-1); --art-2: var(--hue-lavender-2); --art-3: var(--hue-lavender-3); --art-4: var(--hue-lavender-4); }
 
-[data-tone="peach"] { --art-1: var(--hue-peach-1); --art-2: var(--hue-peach-2); --art-3: var(--hue-peach-3); --art-4: var(--hue-peach-4); }
-[data-tone="sage"] { --art-1: var(--hue-sage-1); --art-2: var(--hue-sage-2); --art-3: var(--hue-sage-3); --art-4: var(--hue-sage-4); }
-[data-tone="butter"] { --art-1: var(--hue-butter-1); --art-2: var(--hue-butter-2); --art-3: var(--hue-butter-3); --art-4: var(--hue-butter-4); }
-[data-tone="berry"] { --art-1: var(--hue-berry-1); --art-2: var(--hue-berry-2); --art-3: var(--hue-berry-3); --art-4: var(--hue-berry-4); }
-[data-tone="sky"] { --art-1: var(--hue-sky-1); --art-2: var(--hue-sky-2); --art-3: var(--hue-sky-3); --art-4: var(--hue-sky-4); }
-[data-tone="lavender"] { --art-1: var(--hue-lavender-1); --art-2: var(--hue-lavender-2); --art-3: var(--hue-lavender-3); --art-4: var(--hue-lavender-4); }
+  /* what a tone gives: the soft tile behind a picture, and the panel for a whole section */
+  [data-tone] {
+    --tile-bg: radial-gradient(circle at 50% 118%, var(--art-2), var(--art-1) 72%);
+    --panel-bg: linear-gradient(140deg, var(--art-1), color-mix(in srgb, var(--art-2) 55%, white));
+    /* a soft wash of the tone over the page's own surface: safe under body text in light and dark */
+    --tint-bg: color-mix(in srgb, var(--art-2) 26%, var(--surface-solid));
+  }
 
-/* what a tone gives: the soft tile behind a picture, and the panel for a whole section */
-[data-tone] {
-  --tile-bg: radial-gradient(circle at 50% 118%, var(--art-2), var(--art-1) 72%);
-  --panel-bg: linear-gradient(140deg, var(--art-1), color-mix(in srgb, var(--art-2) 55%, white));
-}
+  /* on a dark page the wash is thinner, so it reads as a tint and not as mud */
+[data-theme="dark"] [data-tone], [data-theme="dark"][data-tone] { --tint-bg: color-mix(in srgb, var(--art-3) 13%, var(--surface-solid)); }
 
 /* dark page: the banner stays orange, a little deeper so it does not glare */
-[data-theme="dark"] {
-  --hero-bg: linear-gradient(125deg, rgb(242 168 92 / 0.94) 0%, rgb(240 138 48 / 0.92) 55%, rgb(224 112 26 / 0.92) 130%);
-  --page-glow:
-    radial-gradient(ellipse 50% 42% at 12% 8%, rgb(255 138 31 / 0.26), transparent 70%),
-    radial-gradient(ellipse 42% 38% at 92% 14%, rgb(255 170 70 / 0.2), transparent 70%),
-    radial-gradient(ellipse 38% 34% at 70% 48%, rgb(255 110 70 / 0.14), transparent 70%),
-    radial-gradient(ellipse 46% 40% at 6% 70%, rgb(255 150 70 / 0.18), transparent 70%),
-    radial-gradient(ellipse 44% 38% at 88% 92%, rgb(255 130 40 / 0.2), transparent 70%);
+  [data-theme="dark"] {
+    --hero-bg: linear-gradient(125deg, rgb(242 168 92 / 0.94) 0%, rgb(240 138 48 / 0.92) 55%, rgb(224 112 26 / 0.92) 130%);
+    --page-glow:
+      radial-gradient(ellipse 50% 42% at 12% 8%, rgb(255 138 31 / 0.26), transparent 70%),
+      radial-gradient(ellipse 42% 38% at 92% 14%, rgb(255 170 70 / 0.2), transparent 70%),
+      radial-gradient(ellipse 38% 34% at 70% 48%, rgb(255 110 70 / 0.14), transparent 70%),
+      radial-gradient(ellipse 46% 40% at 6% 70%, rgb(255 150 70 / 0.18), transparent 70%),
+      radial-gradient(ellipse 44% 38% at 88% 92%, rgb(255 130 40 / 0.2), transparent 70%);
+  }
 }
