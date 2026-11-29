@@ -1,5 +1,5 @@
 // One small message at the bottom of the screen ("Saved", "Link copied"). It is a polite live region, so screen
-// readers say it too. flashNext() keeps a message for the next page (after a redirect).
+// readers say it too.
 import { html } from "../core/html.js";
 import { icon } from "./icons.js";
 
@@ -21,18 +21,4 @@ export function toast(text, { icon: name = "heart", muted = false } = {}) {
   box.classList.add("is-on");
   clearTimeout(hideTimer);
   hideTimer = setTimeout(() => box.classList.remove("is-on"), 2600);
-}
-
-export function flashNext(text, iconName) {
-  try {
-    sessionStorage.setItem("flash", JSON.stringify({ text, icon: iconName }));
-  } catch {}
-}
-
-export function showFlash() {
-  try {
-    const flash = JSON.parse(sessionStorage.getItem("flash"));
-    sessionStorage.removeItem("flash");
-    if (flash?.text) setTimeout(() => toast(flash.text, { icon: flash.icon }), 300);
-  } catch {}
 }

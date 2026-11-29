@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Амтат — Өнөөдөр юу идэх вэ?</title>
+  <title>Cookjor — Өнөөдөр юу идэх вэ?</title>
   <meta name="description" content="Бүх төрлийн хоолны жор нэг газар. Өөрийн жороо оруулаад бусадтай хуваалцаарай.">
   <meta name="theme-color" content="#fffaf4">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23ffb35c'/%3E%3Cstop%20offset='1'%20stop-color='%23f26b0a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='32'%20height='32'%20rx='9'%20fill='url(%23g)'/%3E%3Cpath%20d='M11%2012.5c-2-2%202-3%200-5.5M16%2011.5c-2-2%202-3%200-6.5M21%2012.5c-2-2%202-3%200-5.5'%20fill='none'%20stroke='%23fff'%20stroke-width='1.8'%20stroke-linecap='round'/%3E%3Crect%20x='3.5'%20y='15'%20width='25'%20height='3'%20rx='1.5'%20fill='%23fff'/%3E%3Cpath%20d='M5.5%2017.5h21a10.5%2010.5%200%200%201-21%200z'%20fill='%23fff'/%3E%3Crect%20x='11'%20y='26.5'%20width='10'%20height='2.6'%20rx='1.3'%20fill='%23fff'/%3E%3Cpath%20d='M11.5%2021.5q4.5%203.8%209%200'%20fill='none'%20stroke='%23f26b0a'%20stroke-width='1.8'%20stroke-linecap='round'/%3E%3C/svg%3E">
@@ -14,6 +14,24 @@
   <link rel="stylesheet" href="/css/tokens-context.css">
   <link rel="stylesheet" href="/css/tokens-brand.css">
   <link rel="stylesheet" href="/css/app.css">
+  <!-- the modules every page uses load in parallel with the stylesheets -->
+  <link rel="modulepreload" href="/js/core/router.js">
+  <link rel="modulepreload" href="/js/core/i18n.js">
+  <link rel="modulepreload" href="/js/data/messages.js">
+  <link rel="modulepreload" href="/js/core/html.js">
+  <link rel="modulepreload" href="/js/core/theme.js">
+  <link rel="modulepreload" href="/js/core/site.js">
+  <link rel="modulepreload" href="/js/core/me.js">
+  <link rel="modulepreload" href="/js/core/api.js">
+  <link rel="modulepreload" href="/js/components/icons.js">
+  <link rel="modulepreload" href="/js/components/art.js">
+  <link rel="modulepreload" href="/js/components/logo.js">
+  <link rel="modulepreload" href="/js/components/toast.js">
+  <link rel="modulepreload" href="/js/components/recipe-card.js">
+  <link rel="modulepreload" href="/js/components/site-header.js">
+  <link rel="modulepreload" href="/js/components/side-nav.js">
+  <link rel="modulepreload" href="/js/components/site-footer.js">
+  <link rel="modulepreload" href="/js/components/app-shell.js">
   <!-- the font never blocks rendering: a matching system font shows first, Nunito swaps in -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,71 +42,12 @@
   <div id="app"></div>
   <noscript><p style="padding:2rem;text-align:center">This site needs JavaScript. / Энэ сайт JavaScript шаардана.</p></noscript>
 
-  <!-- The app: every page is a view in js/views/ (async: loads its data, returns the markup) + a feature in
-       js/features/ (behavior). This finds the route for the URL, draws the view inside the shared shell (side rail,
-       top bar, footer), then starts its feature. The server answers every page URL with this file. -->
+  <!-- The app is a single page: js/core/router.js draws the shell (side rail, top bar, footer) once and swaps only
+       <main> as links are followed. Every page is a view in js/views/ (loads its data, returns the markup) + a
+       feature in js/features/ (behavior). The server answers every page URL with this file. -->
   <script type="module">
-    const COMMON = ["core/i18n", "data/messages", "core/html", "core/theme", "core/site", "core/me", "core/api", "components/icons", "components/art", "components/logo", "components/toast", "components/recipe-card", "components/site-header", "components/side-nav", "components/site-footer", "components/app-shell"];
-    // [path pattern, view, feature, extra modules to preload]. ":id" matches one part of the address.
-    const ROUTES = [
-      ["/", "home", "home/home", ["components/section-head", "components/search-bar", "components/category-card", "data/categories"]],
-      ["/recipes", "recipes", "recipes/recipes", ["components/search-bar", "components/category-card", "data/categories"]],
-      ["/recipe/new", "recipe-new", "recipe-new/recipe-new", ["core/recipe-rules", "data/categories", "components/dialog"]],
-      ["/recipe/:id", "recipe", "recipe/recipe", ["core/format", "components/section-head", "components/dialog"]],
-      ["/saved", "saved", "saved/saved", ["components/section-head"]],
-      ["/profile", "profile", "profile/profile", ["components/section-head", "components/dialog"]],
-    ];
-
-    const path = location.pathname.replace(/\/+$/, "") || "/";
-    const match = (pattern) => {
-      const want = pattern.split("/"), got = path.split("/"), params = {};
-      if (want.length !== got.length) return null;
-      for (let i = 0; i < want.length; i++) {
-        if (want[i].startsWith(":")) params[want[i].slice(1)] = decodeURIComponent(got[i]);
-        else if (want[i] !== got[i]) return null;
-      }
-      return params;
-    };
-    let route = null, params = {};
-    for (const r of ROUTES) if ((params = match(r[0]))) { route = r; break; }
-    const [, view = "not-found", feature = null, deps = []] = route || [];
-    const js = (name) => `/js/${name}.js`;
-    // the data a page needs starts downloading now, together with its modules (core/api.js picks it up)
-    const data = view === "not-found" || view === "recipe-new" ? [] : ["/api/recipes", params?.id && `/api/recipes/${encodeURIComponent(params.id)}`];
-    for (const href of data.filter(Boolean)) {
-      const link = document.createElement("link");
-      Object.assign(link, { rel: "preload", as: "fetch", href, crossOrigin: "anonymous" });
-      document.head.append(link);
-    }
-    for (const name of new Set([`views/${view}`, feature && `features/${feature}`, ...COMMON, ...deps].filter(Boolean))) {
-      const link = document.createElement("link");
-      link.rel = "modulepreload";
-      link.href = js(name);
-      document.head.append(link);
-    }
-
-    try {
-      const [shell, pageModule] = await Promise.all([import(js("components/app-shell")), import(js(`views/${view}`))]);
-      let page, start = feature;
-      try {
-        page = await pageModule.view(params || {});
-      } catch (err) {
-        if (err?.status !== 404) console.error(err);
-        start = null;
-        // a recipe that does not exist is a "not found" page; anything else (offline, server down) offers a retry
-        page = err?.status === 404 ? await (await import(js("views/not-found"))).view() : (await import(js("views/problem"))).view(err);
-      }
-      document.title = page.title;
-      document.querySelector('meta[name="description"]').content = page.description;
-      document.getElementById("app").innerHTML = shell.appShell(page.html, path);
-      shell.initAppShell();
-      if (start) (await import(js(`features/${start}`))).init({ params, data: page.data });
-      // the page is drawn after load, so an address like /#popular is scrolled to by hand
-      if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
-    } catch (err) {
-      console.error(err);
-      document.getElementById("app").textContent = "Something went wrong. Please reload. / Алдаа гарлаа. Хуудсаа дахин ачаална уу.";
-    }
+    import { start } from "/js/core/router.js";
+    start();
   </script>
 </body>
 </html>

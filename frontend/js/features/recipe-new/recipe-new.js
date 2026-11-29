@@ -1,32 +1,38 @@
-// Add-recipe behavior.
-//   · what you type is kept as a draft in this browser (not the photo), so a reload or a closed tab loses nothing
+// Add-recipe behavior (and the same form for changing one of your recipes: it starts filled in, keeps no draft, and
+// the picture it already has stays until you take it away or choose another).
+//   · what you type is kept as a draft in this browser (not the photo), so a reload or a closed tab loses nothing (silently)
+//   · a chosen photo is cropped in a small window first; only the cropped picture is kept and sent
 //   · the card preview and the ✓/× list follow every key press
 //   · on send, the same rules as the server (core/recipe-rules.js) mark every field that needs fixing, with a
 //     list at the top that links to each; after that first try the marks update as you fix them
 //   · while sending, the button is busy and cannot be pressed twice; server answers are shown the same way
 import { t } from "../../core/i18n.js";
 import { html } from "../../core/html.js";
-import { validateRecipe, checkPhoto, LIMITS } from "../../core/recipe-rules.js";
+import { validateRecipe, checkPhoto, LIMITS, PHOTO_TYPES } from "../../core/recipe-rules.js";
 import { toneOf } from "../../data/categories.js";
-import { createRecipe } from "../../core/api.js";
-import { mine, myName } from "../../core/me.js";
+import { createRecipe, updateRecipe, getRecipes } from "../../core/api.js";
+import { unlockedBy } from "../../core/achievements.js";
+import { account, mine } from "../../core/me.js";
 import { icon } from "../../components/icons.js";
 import { recipeCard } from "../../components/recipe-card.js";
-import { flashNext } from "../../components/toast.js";
+import { toast } from "../../components/toast.js";
+import { navigate } from "../../core/router.js";
+import { signIn } from "../../components/sign-in.js";
 import { confirmDialog } from "../../components/dialog.js";
+import { cropPhoto } from "../../components/crop-dialog.js";
 import { ingredientRow, stepRow } from "../../views/recipe-new.js";
 
 const DRAFT_KEY = "draft";
-const LIMIT_OF = { title: "title", author: "author", minutes: "minutes", servings: "servings", kcal: "kcal", cats: "cats", ingredients: "ingredients", steps: "steps" };
+const LIMIT_OF = { title: "title", minutes: "minutes", servings: "servings", kcal: "kcal", cats: "cats", ingredients: "ingredients", steps: "steps" };
 
-export function init() {
+export function init({ signal, data }) {
+  const edit = data?.edit ?? null;
   const form = document.querySelector(".compose__form");
   const lists = { ingredients: form.querySelector('[data-rows="ingredients"]'), steps: form.querySelector('[data-rows="steps"]') };
   const summary = form.querySelector("[data-summary]");
   const submit = form.querySelector("[data-submit]");
   const preview = document.querySelector("[data-preview]");
   const ready = document.querySelector("[data-ready]");
-  const draftNote = document.querySelector("[data-draft-note]");
   const drop = form.querySelector(".dropzone");
   const photoInput = form.querySelector("#f-photo");
   const photoImg = form.querySelector(".dropzone__preview");
@@ -35,18 +41,18 @@ export function init() {
   const field = (name) => form.elements.namedItem(name);
   let photo = null;
   let photoURL = null;
+  let old = edit?.photo ?? null; // the picture the recipe has now (editing); null once it is taken away
   let tried = false;
   let sending = false;
 
   // ---------- reading the form ----------
   const rows = (kind) => [...lists[kind].querySelectorAll("[data-row]")];
+  const place = () => form.elements.plan?.value || ""; // "", "vip" or "spotlight" (only when adding)
   const collect = () => ({
     title: field("title").value,
-    author: field("author").value,
     minutes: field("minutes").value,
     servings: field("servings").value,
     kcal: field("kcal").value,
-    cost: form.querySelector('[name="cost"]:checked')?.value ?? "",
     cats: [...form.querySelectorAll('[name="cats"]:checked')].map((c) => c.value),
     ingredients: rows("ingredients").map((r) => ({ amount: r.querySelector('[name="amount"]').value, unit: r.querySelector('[name="unit"]').value, name: r.querySelector('[name="ingredient"]').value })),
     steps: rows("steps").map((r) => r.querySelector('[name="step"]').value),
@@ -64,10 +70,17 @@ export function init() {
       row.querySelector("[data-remove]").disabled = rows(kind).length === 1;
     });
   };
+  // a step box is one line until the text needs more
+  const grow = (el) => {
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  };
+  const growAll = () => lists.steps.querySelectorAll(".row__text").forEach(grow);
   const addRow = (kind, value, focus = false) => {
     const n = rows(kind).length + 1;
     lists[kind].insertAdjacentHTML("beforeend", String(kind === "ingredients" ? ingredientRow(n, value) : stepRow(n, value)));
     renumber(kind);
+    if (kind === "steps") grow(lists.steps.lastElementChild.querySelector("textarea"));
     if (focus) lists[kind].lastElementChild.querySelector("input, textarea").focus();
   };
 
@@ -104,7 +117,7 @@ export function init() {
     summary.querySelector("[data-summary-title]").textContent = title;
     summary.querySelector("ul").innerHTML = html`${Object.entries(errors).map(([key, code]) => {
       const [base, i] = key.split(".");
-      const target = i != null ? `f-${base}-${i}` : base === "cats" || base === "cost" ? `f-${base}-error` : `f-${base}`;
+      const target = i != null ? `f-${base}-${i}` : base === "cats" ? `f-${base}-error` : `f-${base}`;
       return html`<li><a href="#${target}" data-jump="${target}">${label(key)}: ${message(key, code)}</a></li>`;
     })}`;
     summary.hidden = false;
@@ -139,10 +152,11 @@ export function init() {
         tone: toneOf(cats[0]),
         minutes: Number(d.minutes) || "–",
         kcal: d.kcal ? Number(d.kcal) : null,
-        cost: d.cost || "cheap",
+        ingredientCount: d.ingredients.filter((i) => i.name.trim()).length,
         cats,
         rating: null,
-        photo: photoURL,
+        promo: place() || null,
+        photo: photoURL ?? old,
       };
       preview.innerHTML = recipeCard(fake, { lazy: false });
       const ings = d.ingredients.filter((i) => i.name.trim()).length;
@@ -152,7 +166,6 @@ export function init() {
         [photo ? true : null, t("label.photo"), photo ? t("ready.yes") : t("form.optional")],
         [Boolean(d.minutes), t("label.minutes"), d.minutes ? `${d.minutes} ${t("unit.min")}` : "—"],
         [Boolean(d.servings), t("label.servings"), d.servings ? `${d.servings} ${t("unit.people")}` : "—"],
-        [Boolean(d.cost), t("label.cost"), d.cost ? t(`cost.${d.cost}`) : "—"],
         [d.cats.length > 0 && d.cats.length <= LIMITS.cats[1], t("label.cats"), `${d.cats.length}/${LIMITS.cats[1]}`],
         [ings > 0, t("label.ingredients"), String(ings)],
         [steps > 0, t("label.steps"), String(steps)],
@@ -168,10 +181,10 @@ export function init() {
   let draftTimer;
   const saveDraft = () => {
     clearTimeout(draftTimer);
+    if (edit) return;
     draftTimer = setTimeout(() => {
       try {
         localStorage.setItem(DRAFT_KEY, JSON.stringify(collect()));
-        draftNote.hidden = false;
       } catch {}
     }, 400);
   };
@@ -180,11 +193,9 @@ export function init() {
     try {
       localStorage.removeItem(DRAFT_KEY);
     } catch {}
-    draftNote.hidden = true;
   };
   const fill = (d) => {
-    for (const name of ["title", "author", "minutes", "servings", "kcal"]) if (d[name] != null) field(name).value = d[name];
-    for (const r of form.querySelectorAll('[name="cost"]')) r.checked = r.value === d.cost;
+    for (const name of ["title", "minutes", "servings", "kcal"]) if (d[name] != null) field(name).value = d[name];
     for (const c of form.querySelectorAll('[name="cats"]')) c.checked = (d.cats ?? []).includes(c.value);
     for (const kind of ["ingredients", "steps"]) {
       const list = (d[kind] ?? []).filter((v) => (kind === "steps" ? String(v).trim() : v?.name?.trim() || v?.amount));
@@ -193,26 +204,38 @@ export function init() {
       for (let i = 0; i < Math.max(list.length, start); i++) addRow(kind, list[i]);
     }
   };
-  try {
-    const draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
-    if (draft && typeof draft === "object") {
-      fill(draft);
-      draftNote.hidden = false;
-    }
-  } catch {}
+  if (edit) {
+    fill({
+      title: edit.title.mn,
+      minutes: edit.minutes,
+      servings: edit.servings,
+      kcal: edit.kcal ?? "",
+      cats: edit.cats,
+      ingredients: edit.ingredients.map((i) => ({ amount: i.amount ?? "", unit: i.unit ?? "", name: i.name.mn })),
+      steps: edit.steps.map((s) => s.mn),
+    });
+  } else {
+    try {
+      const draft = JSON.parse(localStorage.getItem(DRAFT_KEY));
+      if (draft && typeof draft === "object") fill(draft);
+    } catch {}
+  }
   renumber("ingredients");
   renumber("steps");
+  growAll();
+  addEventListener("resize", growAll, { signal });
 
   // ---------- photo ----------
   const setPhoto = (file) => {
     if (photoURL) URL.revokeObjectURL(photoURL);
     photo = file && file.size ? file : null;
     photoURL = photo && !checkPhoto(photo) ? URL.createObjectURL(photo) : null;
-    photoImg.hidden = !photoURL;
-    if (photoURL) photoImg.src = photoURL;
+    const shown = photoURL ?? old;
+    photoImg.hidden = !shown;
+    if (shown) photoImg.src = shown;
     else photoImg.removeAttribute("src");
-    drop.classList.toggle("has-photo", Boolean(photoURL));
-    photoRemove.hidden = !photo;
+    drop.classList.toggle("has-photo", Boolean(shown));
+    photoRemove.hidden = !(photo || old);
     const err = checkPhoto(photo);
     const out = form.querySelector("#f-photo-error");
     out.hidden = !err;
@@ -221,8 +244,16 @@ export function init() {
     else photoInput.removeAttribute("aria-invalid");
     refresh();
   };
-  photoInput.addEventListener("change", () => setPhoto(photoInput.files[0]));
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files[0];
+    photoInput.value = ""; // choosing the same file again still counts
+    if (!file) return;
+    // a usable picture is cropped first; anything else goes straight to the checks, which say what is wrong
+    const kept = PHOTO_TYPES.includes(file.type) ? await cropPhoto(file) : file;
+    if (kept) setPhoto(kept);
+  });
   photoRemove.addEventListener("click", () => {
+    old = null;
     photoInput.value = "";
     setPhoto(null);
     photoInput.focus();
@@ -233,6 +264,7 @@ export function init() {
   // ---------- typing, rows ----------
   form.addEventListener("input", (e) => {
     if (e.target === photoInput) return;
+    if (e.target.matches(".row__text")) grow(e.target);
     saveDraft();
     refresh();
     if (tried) showErrors(check());
@@ -265,12 +297,11 @@ export function init() {
     if (e.target.closest("[data-row]") === lists.ingredients.lastElementChild && e.target.value.trim()) addRow("ingredients", undefined, true);
   });
 
-  form.querySelector("[data-clear]").addEventListener("click", async () => {
+  form.querySelector("[data-clear]")?.addEventListener("click", async () => {
     const ok = await confirmDialog({ title: t("clear.title"), text: t("clear.text"), confirm: t("form.clear"), danger: true, iconName: "refresh" });
     if (!ok) return;
     dropDraft();
     form.reset();
-    field("author").value = myName.get();
     fill({});
     setPhoto(null);
     tried = false;
@@ -284,7 +315,7 @@ export function init() {
     sending = on;
     submit.disabled = on;
     submit.setAttribute("aria-busy", String(on));
-    submit.firstChild.textContent = t(on ? "form.publishing" : "form.publish");
+    submit.firstChild.textContent = submit.dataset[on ? "busy" : "label"];
   };
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -302,14 +333,24 @@ export function init() {
     setBusy(true);
     try {
       const data = collect();
-      const { recipe, ownerToken } = await createRecipe(data, photo);
-      mine.add(recipe.id, ownerToken);
-      if (data.author.trim()) myName.set(data.author);
+      if (edit) {
+        const { recipe } = await updateRecipe(edit.id, data, photo, { removePhoto: !old && Boolean(edit.photo) && !photo });
+        await navigate(`/recipe/${recipe.id}`, { replace: true });
+        return toast(t("edit.done"), { icon: "check" });
+      }
+      const known = await getRecipes().then((all) => all.filter((r) => mine.has(r.id)), () => null); // what you had before this one
+      const { recipe } = await createRecipe(data, photo);
+      mine.add(recipe.id);
+      const [won] = known ? unlockedBy(known, recipe) : [];
       dropDraft();
-      flashNext(t("new.done"), "check");
-      location.assign(`/recipe/${recipe.id}`);
+      const chosen = place();
+      await navigate(`/recipe/${recipe.id}`);
+      toast(won ? t("ach.won").replace("{name}", t(`ach.${won.id}`)) : t("new.done"), { icon: won ? won.icon : "check" });
+      if (chosen && (await (await import("../../components/promo-dialog.js")).openPromoDialog(recipe.id, chosen))) await navigate(`/recipe/${recipe.id}`, { replace: true });
     } catch (err) {
       setBusy(false);
+      if (err.status === 401) return signIn(); // the session ended while the form was open
+      if (err.code === "email_unverified") return showSummary(t("new.unverified")), summary.focus();
       if (err.fields) {
         showErrors(err.fields);
         showSummary(t("form.fix").replace("{n}", Object.keys(err.fields).length), err.fields);
@@ -320,5 +361,15 @@ export function init() {
     }
   });
 
-  refresh();
+  setPhoto(null); // draws the picture the recipe already has (also refreshes the preview)
+  if (!edit && account.user && !account.user.verified) showSummary(t("new.unverified")); // said before the form is filled in, not after
+
+  // adding a recipe needs an account: without one the sign-in window opens over the form; closing it goes home
+  if (!edit && !account.user) signIn().then((ok) => ok || signal.aborted || navigate("/", { replace: true }));
+
+  // leaving the page lets go of the photo preview (a draft still waiting to be kept is kept)
+  signal.addEventListener("abort", () => {
+    cancelAnimationFrame(frame);
+    if (photoURL) URL.revokeObjectURL(photoURL);
+  });
 }

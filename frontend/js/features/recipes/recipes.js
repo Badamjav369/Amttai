@@ -1,30 +1,54 @@
 // Recipes page behavior: typing, a category or an order updates the address and shows the matching cards, in
-// order. The cards are drawn once by the view; here they are only hidden, shown and moved (no redraw).
+// order, PAGE (18) at a time: the next batch is drawn when the end of the list comes near. A card drawn once is reused.
 import { filterRecipes, toQuery } from "../../core/filter.js";
 import { initScrollers } from "../../components/category-card.js";
-import { countText } from "../../views/recipes.js";
+import { recipeCard } from "../../components/recipe-card.js";
+import { countText, PAGE } from "../../views/recipes.js";
 
-export function init({ data }) {
+export function init({ data, signal }) {
   const { recipes } = data;
   const state = { ...data.state };
   const grid = document.querySelector("[data-recipes]");
   const input = document.querySelector(".search__input");
   const count = document.querySelector("[data-count]");
   const empty = document.querySelector("[data-empty]");
+  const more = document.querySelector("[data-more]");
   const cards = new Map([...grid.querySelectorAll(".recipe-card")].map((el) => [el.dataset.id, el]));
   initScrollers();
 
+  let shown = [];
+  let limit = PAGE;
+  const make = (r) => {
+    const tpl = document.createElement("template");
+    tpl.innerHTML = String(recipeCard(r));
+    return tpl.content.firstElementChild;
+  };
+  // draws the first `limit` matches; a card drawn once is kept and reused
+  const draw = () => {
+    grid.replaceChildren(...shown.slice(0, limit).map((r) => cards.get(r.id) ?? cards.set(r.id, make(r)).get(r.id)));
+    more.hidden = limit >= shown.length;
+    if (!more.hidden) { watch.unobserve(more); watch.observe(more); } // look again: it may still be in view
+  };
+  const watch = new IntersectionObserver((entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    limit += PAGE;
+    draw();
+  }, { rootMargin: "600px 0px" });
+  signal.addEventListener("abort", () => watch.disconnect());
+
   const apply = () => {
-    const shown = filterRecipes(recipes, state);
-    const on = new Set(shown.map((r) => r.id));
-    for (const [id, el] of cards) el.hidden = !on.has(id);
-    grid.append(...shown.map((r) => cards.get(r.id)));
+    shown = filterRecipes(recipes, state);
+    limit = PAGE;
+    draw();
     empty.hidden = shown.length > 0;
     count.textContent = countText(shown.length);
     for (const c of document.querySelectorAll(".cat-chip")) c.setAttribute("aria-pressed", String(c.dataset.cat === state.cat));
     for (const s of document.querySelectorAll("[data-sort]")) s.setAttribute("aria-pressed", String(s.dataset.sort === state.sort));
-    history.replaceState(null, "", location.pathname + toQuery(state));
+    history.replaceState(history.state, "", location.pathname + toQuery(state));
   };
+
+  shown = filterRecipes(recipes, state);
+  draw();
 
   document.querySelector(".cat-row").addEventListener("click", (e) => {
     const chip = e.target.closest(".cat-chip");

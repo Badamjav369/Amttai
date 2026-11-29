@@ -11,8 +11,7 @@ import { countText } from "./recipes.js";
 export async function view() {
   const all = await getRecipes();
   const byId = new Map(all.map((r) => [r.id, r]));
-  saved.keepOnly(new Set(byId.keys())); // a deleted recipe leaves the list
-  const list = saved.ids().map((id) => byId.get(id));
+  const list = saved.ids().map((id) => byId.get(id)).filter(Boolean);
 
   return {
     title: `${t("saved.title")} — ${SITE.name}`,
@@ -22,7 +21,7 @@ export async function view() {
 <div class="saved">
   <div class="page-head">
     <h1 class="page-head__title">${t("saved.title")}</h1>
-    <p class="page-head__meta" data-count aria-live="polite">${countText(list.length)}</p>
+    <p class="chip page-head__meta" data-count aria-live="polite">${countText(list.length)}</p>
   </div>
   <h2 class="sr-only">${t("recipes.results")}</h2>
   <div class="recipe-grid" data-recipes>${list.map((r) => recipeCard(r))}</div>

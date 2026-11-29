@@ -5,10 +5,8 @@
 import { RECIPE_CATEGORIES } from "../data/categories.js";
 
 export const UNITS = ["", "g", "kg", "ml", "l", "pcs", "tbsp", "tsp", "cup", "pinch", "slice", "clove"];
-export const COSTS = ["cheap", "mid"];
 export const LIMITS = {
   title: [3, 80],
-  author: [0, 40],
   minutes: [1, 600],
   kcal: [0, 5000],
   servings: [1, 20],
@@ -52,11 +50,9 @@ function int(v, [min, max], errors, field, { required = true } = {}) {
 export function validateRecipe(input = {}) {
   const errors = {};
   const title = text(input.title, LIMITS.title, errors, "title");
-  const author = text(input.author, LIMITS.author, errors, "author", { required: false });
   const minutes = int(input.minutes, LIMITS.minutes, errors, "minutes");
   const servings = int(input.servings, LIMITS.servings, errors, "servings");
   const kcal = int(input.kcal, LIMITS.kcal, errors, "kcal", { required: false });
-  const cost = COSTS.includes(input.cost) ? input.cost : ((errors.cost = input.cost ? "invalid" : "required"), null);
 
   const cats = [...new Set(Array.isArray(input.cats) ? input.cats.map(String) : [])];
   if (!cats.length) errors.cats = "required";
@@ -96,7 +92,7 @@ export function validateRecipe(input = {}) {
   else if (steps.length > LIMITS.steps[1]) errors.steps = "too_many";
 
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, value: { title, author, minutes, servings, kcal, cost, cats, ingredients, steps } };
+  return { ok: true, value: { title, minutes, servings, kcal, cats, ingredients, steps } };
 }
 
 export function checkPhoto(file) {

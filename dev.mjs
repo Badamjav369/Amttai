@@ -4,7 +4,7 @@
 //   - serves ./frontend and live-reloads the page when a file changes
 //   - /api/* goes to backend/index.js (the Worker), called right here in the same process, with local stand-ins
 //     for its bindings (scripts/local-bindings.mjs): DB = SQLite file .data/dev.sqlite (migrations applied on
-//     start), MEDIA = the folder .data/media. Delete .data/ to start again from the starter recipes.
+//     start), MEDIA = the folder .data/media. Delete .data/ (or run `npm run seed`) to start again from the test data.
 //   - every page URL (/recipes, /login …) gets index.html: the app in it draws the page
 //   - text files are compressed (brotli/gzip) like on Cloudflare. `npm run lh` runs with --prod: no live
 //     reload and cache headers, which is how to run it for a Lighthouse test.
@@ -16,6 +16,7 @@ import { existsSync, watch } from "node:fs";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { openD1, openR2 } from "./scripts/local-bindings.mjs";
+import { seed } from "./scripts/seed.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL("./frontend", import.meta.url)));
 const BACKEND = fileURLToPath(new URL("./backend/index.js", import.meta.url));
@@ -54,7 +55,20 @@ if (LIVE) {
 
 // the backend, in this process, with the same binding names as wrangler.jsonc
 const worker = existsSync(BACKEND) ? (await import(pathToFileURL(BACKEND).href)).default : null;
-const env = worker ? { DB: openD1(join(DATA, "dev.sqlite"), MIGRATIONS), MEDIA: openR2(join(DATA, "media")) } : {};
+// variables for the Worker (like wrangler's .dev.vars): KEY=value lines, e.g. GOOGLE_CLIENT_ID=…
+const vars = Object.fromEntries(
+  (await readFile(new URL("./.dev.vars", import.meta.url), "utf8").catch(() => ""))
+    .split(/\r?\n/)
+    .map((line) => line.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/))
+    .filter(Boolean)
+    .map(([, k, v]) => [k, v.replace(/^["']|["']$/g, "")]),
+);
+const env = worker ? { PAY_MODE: "test", ...vars, DB: openD1(join(DATA, "dev.sqlite"), MIGRATIONS), MEDIA: openR2(join(DATA, "media")) } : {};
+// a database without recipes (the first run) is filled with test data: db/seed/, see scripts/seed.mjs
+if (env.DB && !(await env.DB.prepare("SELECT 1 AS found FROM recipes LIMIT 1").first())) {
+  const r = await seed(env);
+  console.log(`test data added: ${r.recipes} recipes, ${r.users} people (sign in as <name>@cookjor.test, password ${r.password})`);
+}
 const ctx = { waitUntil: (p) => Promise.resolve(p).catch(console.error), passThroughOnException() {} };
 
 async function api(req, res) {
@@ -120,4 +134,4 @@ http
       res.writeHead(404, { "content-type": "text/plain" }).end("Not found");
     }
   })
-  .listen(PORT, () => console.log(`Амтат → http://localhost:${PORT}  (${LIVE ? "dev, live reload" : "prod-like, for Lighthouse"}; API ${worker ? "backend/index.js + .data/" : "not built yet"})`));
+  .listen(PORT, () => console.log(`Cookjor → http://localhost:${PORT}  (${LIVE ? "dev, live reload" : "prod-like, for Lighthouse"}; API ${worker ? "backend/index.js + .data/" : "not built yet"})`));

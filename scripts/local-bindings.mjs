@@ -3,7 +3,7 @@
 //   openD1(file)   → env.DB    SQLite from Node itself (node:sqlite), the same engine D1 runs. Applies
 //                              db/migrations/*.sql in order, once each, like `wrangler d1 migrations apply`.
 //   openR2(dir)    → env.MEDIA a folder on disk: <dir>/<key> holds the bytes, <dir>/<key>.meta.json the metadata.
-// Only the calls the backend makes are here: prepare().bind().all() / first() / run(), and put / get / delete.
+// Only the calls the backend makes are here: prepare().bind().all() / first() / run(), batch(), and put / get / delete.
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
@@ -31,6 +31,8 @@ export function openD1(file, migrationsDir) {
 
   const plain = (row) => (row ? { ...row } : null);
   const statement = (sql, params = []) => ({
+    sql,
+    params,
     bind: (...next) => statement(sql, next.map((v) => (v === undefined ? null : v))),
     async all() {
       return { success: true, results: db.prepare(sql).all(...params).map(plain), meta: {} };
@@ -44,7 +46,19 @@ export function openD1(file, migrationsDir) {
       return { success: true, meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } };
     },
   });
-  return { prepare: (sql) => statement(sql), close: () => db.close() };
+  // batch([...]): all the statements, one transaction, one result each (like D1)
+  const batch = async (list) => {
+    db.exec("BEGIN");
+    try {
+      const out = list.map((s) => ({ success: true, results: db.prepare(s.sql).all(...s.params).map(plain), meta: {} }));
+      db.exec("COMMIT");
+      return out;
+    } catch (err) {
+      db.exec("ROLLBACK");
+      throw err;
+    }
+  };
+  return { prepare: (sql) => statement(sql), batch, close: () => db.close() };
 }
 
 export function openR2(dir) {

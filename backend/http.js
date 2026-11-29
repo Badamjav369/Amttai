@@ -11,7 +11,7 @@ export const fail = (status, code, message, extra = {}) => json({ error: { code,
 
 export const methodNotAllowed = (allow) => new Response(null, { status: 405, headers: { allow: allow.join(", ") } });
 
-// the browser sends one secret per recipe it created; only its SHA-256 is stored
+// a one-way fingerprint of a secret (session cookies are stored only as this)
 export async function sha256(text) {
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
   return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");

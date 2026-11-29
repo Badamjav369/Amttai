@@ -7,7 +7,6 @@ const good = () => ({
   minutes: "40",
   servings: 4,
   kcal: "",
-  cost: "cheap",
   cats: ["soup", "dinner", "soup"],
   ingredients: [{ amount: "1,5", unit: "kg", name: "Хонины мах" }, { amount: "", unit: "", name: "" }, { amount: "", unit: "bogus", name: "Давс" }],
   steps: ["Махаа буцалгана.", "   ", "Ногоогоо хийнэ."],
@@ -28,9 +27,9 @@ test("a good recipe is cleaned up", () => {
 });
 
 test("every broken field gets its own code", () => {
-  const r = validateRecipe({ title: "ab", minutes: "0", servings: "2.5", cost: "free", cats: ["all"], ingredients: [{ amount: "-1", name: "x" }], steps: ["ok"] });
+  const r = validateRecipe({ title: "ab", minutes: "0", servings: "2.5", cats: ["all"], ingredients: [{ amount: "-1", name: "x" }], steps: ["ok"] });
   assert.equal(r.ok, false);
-  assert.deepEqual(r.errors, { title: "too_short", minutes: "range", servings: "invalid", cost: "invalid", cats: "invalid", "ingredients.0": "invalid", "steps.0": "too_short" });
+  assert.deepEqual(r.errors, { title: "too_short", minutes: "range", servings: "invalid", cats: "invalid", "ingredients.0": "invalid", "steps.0": "too_short" });
 });
 
 test("missing lists and too many categories", () => {

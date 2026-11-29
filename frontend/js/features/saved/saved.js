@@ -3,13 +3,13 @@
 import { saved, onMeChange } from "../../core/me.js";
 import { countText } from "../../views/recipes.js";
 
-export function init() {
+export function init({ signal }) {
   const grid = document.querySelector("[data-recipes]");
   const count = document.querySelector("[data-count]");
   const empty = document.querySelector("[data-empty]");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
-  onMeChange(() => {
+  const stop = onMeChange(() => {
     for (const card of grid.querySelectorAll(".recipe-card:not(.is-leaving)")) {
       if (saved.has(card.dataset.id)) continue;
       const remove = () => {
@@ -25,4 +25,5 @@ export function init() {
       }
     }
   });
+  signal.addEventListener("abort", stop);
 }

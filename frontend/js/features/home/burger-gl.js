@@ -2,7 +2,7 @@
 // a burger made of distance functions (sesame bun, patty, melting cheese, tomato, lettuce) whose cheese corners
 // sag and DRIP — a drop swells, lets go and falls, again and again — with warm steam and glints on top.
 // It is loaded late (see home.js), draws only while it is on screen, lowers its own resolution if the device is
-// slow, and the picture under it (the SVG burger) stays when WebGL is not available.
+// slow, and the picture under it (assets/burger.webp, a render of this same burger) stays when WebGL is not available.
 
 const VERT = `#version 300 es
 void main() {

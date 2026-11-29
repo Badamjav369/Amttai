@@ -2,6 +2,8 @@
 // request can go wrong into an ApiError with a `code` the page can act on:
 //   network (offline) · timeout · http (status ≥ 400, with the server's code and fields) · bad_json
 // An AbortError from the caller's own signal is passed through untouched: a cancelled request is not a failure.
+import { lang } from "./i18n.js";
+
 export class ApiError extends Error {
   constructor(code, { status = 0, message = code, fields = null } = {}) {
     super(message);
@@ -39,38 +41,133 @@ export async function requestJSON(path, { signal, timeout = 12000, ...init } = {
 const isRecipe = (r) =>
   r && typeof r.id === "string" && typeof r.title?.mn === "string" && typeof r.title?.en === "string" && Number.isFinite(r.minutes) && Array.isArray(r.cats) && r.cats.length > 0;
 
-// The list is small and every page needs it, so it is fetched once per page load and shared.
+// Short-lived cache: the list is small and most pages need it, a recipe is often opened right after the pointer
+// hovered its link (the router prefetches). After 30 s, or after any write, the next call asks the server again.
+const TTL = 30_000;
+const fresh = (hit) => hit && Date.now() - hit.at < TTL;
 let list = null;
+const details = new Map();
+const forget = () => {
+  list = null;
+  details.clear();
+};
+export const clearCache = forget; // a different person is looking: what the server said about "you" is not theirs
+
 export function getRecipes() {
-  list ??= requestJSON("/api/recipes")
-    .then((body) => {
-      if (!Array.isArray(body?.recipes)) throw new ApiError("bad_json");
-      return body.recipes.filter(isRecipe);
-    })
-    .catch((err) => {
-      list = null; // the next call tries again
-      throw err;
-    });
-  return list;
+  if (!fresh(list)) {
+    const hit = { at: Date.now() };
+    hit.promise = requestJSON("/api/recipes")
+      .then((body) => {
+        if (!Array.isArray(body?.recipes)) throw new ApiError("bad_json");
+        return body.recipes.filter(isRecipe);
+      })
+      .catch((err) => {
+        if (list === hit) list = null; // the next call tries again
+        throw err;
+      });
+    list = hit;
+  }
+  return list.promise;
 }
 
-export async function getRecipe(id, { signal } = {}) {
-  const body = await requestJSON(`/api/recipes/${encodeURIComponent(id)}`, { signal });
-  if (!isRecipe(body?.recipe) || !Array.isArray(body.recipe.ingredients) || !Array.isArray(body.recipe.steps)) throw new ApiError("bad_json");
-  return body.recipe;
+export function getRecipe(id, { signal } = {}) {
+  if (!fresh(details.get(id))) {
+    const hit = { at: Date.now() };
+    hit.promise = requestJSON(`/api/recipes/${encodeURIComponent(id)}`, { signal })
+      .then((body) => {
+        if (!isRecipe(body?.recipe) || !Array.isArray(body.recipe.ingredients) || !Array.isArray(body.recipe.steps)) throw new ApiError("bad_json");
+        return body.recipe;
+      })
+      .catch((err) => {
+        if (details.get(id) === hit) details.delete(id);
+        throw err;
+      });
+    details.set(id, hit);
+  }
+  return details.get(id).promise;
 }
 
-// data: the fields of the form (see core/recipe-rules.js); photo: a File or null
+// data: the fields of the form (see core/recipe-rules.js); photo: a File or null. Needs a signed-in person.
 export async function createRecipe(data, photo, { signal } = {}) {
   const form = new FormData();
   form.set("data", JSON.stringify(data));
   if (photo) form.set("photo", photo);
   const body = await requestJSON("/api/recipes", { method: "POST", body: form, signal, timeout: 60000 });
-  list = null;
+  forget();
   return body;
 }
 
-export async function deleteRecipe(id, ownerToken) {
-  await requestJSON(`/api/recipes/${encodeURIComponent(id)}`, { method: "DELETE", headers: { "x-owner-token": ownerToken } });
-  list = null;
+// the same form as createRecipe, for a recipe you added; the photo stays unless a new one is sent or removePhoto is true
+export async function updateRecipe(id, data, photo, { removePhoto = false, signal } = {}) {
+  const form = new FormData();
+  form.set("data", JSON.stringify(data));
+  if (photo) form.set("photo", photo);
+  if (removePhoto) form.set("removePhoto", "1");
+  const body = await requestJSON(`/api/recipes/${encodeURIComponent(id)}`, { method: "PUT", body: form, signal, timeout: 60000 });
+  forget();
+  return body;
 }
+
+// stars (1–5) for someone else's recipe, and taking them back: each answers { rating, ratingCount, myRating }
+export async function rateRecipe(id, stars) {
+  const body = await requestJSON(`/api/recipes/${encodeURIComponent(id)}/rating`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ stars }) });
+  forget();
+  return body;
+}
+export async function unrateRecipe(id) {
+  const body = await requestJSON(`/api/recipes/${encodeURIComponent(id)}/rating`, { method: "DELETE" });
+  forget();
+  return body;
+}
+// reason: spam | offensive | wrong | copied | other
+export const reportRecipe = (id, reason, note) => post(`/api/recipes/${encodeURIComponent(id)}/report`, { reason, note });
+
+// paid places: ask for VIP or Онцлох for your recipe → { order, testPay }; then pay (test mode) → { order }
+export const orderPlace = (id, plan) => post(`/api/recipes/${encodeURIComponent(id)}/order`, { plan });
+export async function payOrder(orderId) {
+  const body = await post(`/api/orders/${encodeURIComponent(orderId)}/pay`);
+  forget();
+  return body;
+}
+
+// people (backend/people.js): a public page { person, recipes }, following, the people you follow
+export const getPerson = (id) => requestJSON(`/api/people/${encodeURIComponent(id)}`);
+export const followPerson = (id) => requestJSON(`/api/follow/${encodeURIComponent(id)}`, { method: "PUT" });
+export const unfollowPerson = (id) => requestJSON(`/api/follow/${encodeURIComponent(id)}`, { method: "DELETE" });
+export const getFollowing = async () => (await requestJSON("/api/following")).people;
+
+export async function deleteRecipe(id) {
+  await requestJSON(`/api/recipes/${encodeURIComponent(id)}`, { method: "DELETE" });
+  forget();
+}
+
+// ---------- accounts (the cookie travels by itself; see backend/auth.js) ----------
+// who is signed in, and what they saved and added: { user, saved: [ids], mine: [ids], googleClientId }
+export const getMe = () => requestJSON("/api/me");
+
+const post = (path, data = {}) => requestJSON(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+export const register = (data) => post("/api/auth/register", { ...data, lang });
+export const login = (data) => post("/api/auth/login", data);
+export const loginWithGoogle = (credential) => post("/api/auth/google", { credential });
+export const logout = () => post("/api/auth/logout");
+
+// email links (backend/recovery.js)
+export const forgotPassword = (email) => post("/api/auth/forgot", { email, lang });
+export const resetPassword = (token, password) => post("/api/auth/reset", { token, password });
+export const verifyEmail = (token) => post("/api/auth/verify", { token });
+export const resendVerification = () => post("/api/auth/resend", { lang });
+
+export const saveRecipe = (id) => requestJSON(`/api/saved/${encodeURIComponent(id)}`, { method: "PUT" });
+export const unsaveRecipe = (id) => requestJSON(`/api/saved/${encodeURIComponent(id)}`, { method: "DELETE" });
+
+// your own account (backend/profile.js): each answers with the new `me`
+export const updateName = (name) => requestJSON("/api/me", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ name }) });
+export const changePassword = (current, next) => post("/api/me/password", { current, next });
+export function setPhoto(file) {
+  const form = new FormData();
+  form.set("photo", file);
+  return requestJSON("/api/me/photo", { method: "PUT", body: form, timeout: 60000 });
+}
+// the account goes for good: { current } (the password) or { email } for an account that has none
+export const deleteAccount = (proof) => requestJSON("/api/me", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify(proof) });
+export const removePhoto = () => requestJSON("/api/me/photo", { method: "DELETE" });

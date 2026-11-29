@@ -7,6 +7,7 @@
     "dev": "node --disable-warning=ExperimentalWarning dev.mjs",
     "start": "node --disable-warning=ExperimentalWarning dev.mjs",
     "lh": "node --disable-warning=ExperimentalWarning dev.mjs --prod",
+    "seed": "node --disable-warning=ExperimentalWarning scripts/seed.mjs",
     "test": "node --disable-warning=ExperimentalWarning --test",
     "db:migrate": "wrangler d1 migrations apply food-recipe-db --remote",
     "deploy": "wrangler deploy"

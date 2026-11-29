@@ -1,0 +1,664 @@
+[
+ {
+  "id": "chicken-black-bean-bowl",
+  "title": {"mn": "Тахиа, хар буурцагтай боул", "en": "Chicken and black bean bowl"},
+  "author": "oyunaa",
+  "tone": "sage",
+  "minutes": 35,
+  "servings": 2,
+  "kcal": 520,
+  "createdAt": "2026-11-27T07:00:00.000Z",
+  "photo": "chicken-black-bean-bowl.webp",
+  "cats": ["lunch", "grilled", "healthy"],
+  "ingredients": [
+    [400, "g", "Тахианы цээж", "Chicken breast"],
+    [1, "cup", "Будаа", "Rice"],
+    [200, "g", "Хар буурцаг (чанасан)", "Black beans (cooked)"],
+    [150, "g", "Эрдэнэшиш", "Corn"],
+    [150, "g", "Чери улаан лооль", "Cherry tomatoes"],
+    [1, "pcs", "Улаан чинжүү", "Bell pepper"],
+    [1, "pcs", "Лайм", "Lime"],
+    [2, "tbsp", "Ургамлын тос", "Vegetable oil"],
+    [1, "tsp", "Паприка", "Paprika"]
+  ],
+  "steps": [
+    ["Будаагаа чанаж, дээр нь лаймын шүүс, хальсаар амтлана.", "Cook the rice, then flavor it with lime juice and a little zest."],
+    ["Тахианы махыг паприка, давсаар зуураад тавган дээр хоёр талыг нь 6 минут шарна.", "Rub the chicken with paprika and salt, then pan-fry it for 6 minutes on each side."],
+    ["Эрдэнэшиш, хар буурцгийг халуун тавган дээр 3 минут хутгаж халаана.", "Warm the corn and black beans in a hot pan for 3 minutes, stirring."],
+    ["Лооль, чинжүүгээ жижиглэн хэрчинэ.", "Slice the tomatoes and pepper."],
+    ["Шарсан махыг зүсээд, аяганд будаа, буурцаг, ногоотой хамт янзлан тавина.", "Slice the chicken and arrange it in a bowl with the rice, beans and vegetables."]
+  ],
+  "ratings": {"munkhjin": 4, "zolzaya": 4}
+ },
+ {
+  "id": "egg-ramen",
+  "title": {"mn": "Өндөгтэй рамен", "en": "Egg ramen"},
+  "author": "zolzaya",
+  "tone": "butter",
+  "minutes": 15,
+  "servings": 1,
+  "kcal": 450,
+  "createdAt": "2026-11-26T22:00:00.000Z",
+  "photo": "egg-ramen.webp",
+  "cats": ["soup", "boiled", "fast"],
+  "ingredients": [
+    [1, "pcs", "Рамен гоймон (багц)", "Instant ramen (pack)"],
+    [1, "pcs", "Өндөг", "Egg"],
+    [500, "ml", "Ус", "Water"],
+    [1, "pcs", "Ногоон сонгино", "Green onion"],
+    [1, "tbsp", "Соёны сүмс", "Soy sauce"],
+    [1, "tsp", "Гүнжидийн тос", "Sesame oil"],
+    [1, "pinch", "Чинжүүний ширхэг", "Chili flakes"]
+  ],
+  "steps": [
+    ["Ус буцалгаад өндгөө 6–7 минут чанаж, хүйтэн усанд хийнэ.", "Boil the water, cook the egg for 6–7 minutes, then put it in cold water."],
+    ["Гоймонгоо буцалж буй усанд хийж 3 минут чанана.", "Add the noodles to the boiling water and cook for 3 minutes."],
+    ["Амтлагч, соёны сүмс, гүнжидийн тосоо нэмж хутгана.", "Stir in the seasoning, soy sauce and sesame oil."],
+    ["Аяганд хийж, хальсалсан өндгөө хагалж дээр нь тавина.", "Pour into a bowl and top with the peeled, halved egg."],
+    ["Ногоон сонгино, чинжүүний ширхэгээр чимэглэнэ.", "Finish with green onion and chili flakes."]
+  ],
+  "ratings": {"oyunaa": 5, "munkhjin": 3, "temuulen": 5, "bolormaa": 4}
+ },
+ {
+  "id": "mushroom-soup",
+  "title": {"mn": "Мөөгтэй шөл", "en": "Mushroom soup"},
+  "author": "ganzorig",
+  "tone": "sky",
+  "minutes": 25,
+  "servings": 4,
+  "kcal": 220,
+  "createdAt": "2026-11-26T15:00:00.000Z",
+  "photo": "mushroom-soup.webp",
+  "cats": ["soup", "vegetarian", "lunch"],
+  "ingredients": [
+    [400, "g", "Мөөг", "Mushrooms"],
+    [1, "pcs", "Сонгино", "Onion"],
+    [2, "clove", "Сармис", "Garlic"],
+    [2, "tbsp", "Цөцгийн тос", "Butter"],
+    [2, "tbsp", "Гурил", "Flour"],
+    [800, "ml", "Ногооны шөл", "Vegetable broth"],
+    [150, "ml", "Өтгөн цөцгий", "Cream"],
+    [null, "", "Давс, перец (амтаар)", "Salt and pepper (to taste)"]
+  ],
+  "steps": [
+    ["Сонгино, сармисаа жижиглэн цөцгийн тосонд 3 минут хуурна.", "Fry the chopped onion and garlic in butter for 3 minutes."],
+    ["Мөөгөө хэрчиж нэмээд шүүс нь ууртал 6–7 минут хуурна.", "Add the sliced mushrooms and cook until their liquid is gone, 6–7 minutes."],
+    ["Гурил цацаж хутгаад шөлөө бага багаар нэмнэ.", "Sprinkle in the flour, stir, then add the broth a little at a time."],
+    ["Бага галд 10 минут буцалгана.", "Simmer on low heat for 10 minutes."],
+    ["Цөцгийгөө хийж, давс перецээр амтална.", "Stir in the cream and season with salt and pepper."]
+  ],
+  "ratings": {"temuulen": 3, "bolormaa": 5, "munkhjin": 5, "ankhbayar": 5, "oyunaa": 4, "nomin": 5}
+ },
+ {
+  "id": "strawberry-mochi-donut",
+  "title": {"mn": "Гүзээлзгэнэтэй моти пончик", "en": "Strawberry mochi donut"},
+  "author": "ankhbayar",
+  "tone": "berry",
+  "minutes": 45,
+  "servings": 6,
+  "kcal": 280,
+  "createdAt": "2026-11-26T04:00:00.000Z",
+  "photo": "strawberry-mochi-donut.webp",
+  "cats": ["dessert", "snacks", "fried"],
+  "ingredients": [
+    [200, "g", "Цавуулаг будааны гурил", "Glutinous rice flour"],
+    [200, "ml", "Сүү", "Milk"],
+    [1, "pcs", "Өндөг", "Egg"],
+    [50, "g", "Элсэн чихэр", "Sugar"],
+    [500, "ml", "Хуурч шарах ургамлын тос", "Frying oil"],
+    [6, "pcs", "Гүзээлзгэнэ", "Strawberries"],
+    [100, "ml", "Хөөс цөцгий", "Whipped cream"],
+    [3, "tbsp", "Нунтаг чихэр", "Powdered sugar"]
+  ],
+  "steps": [
+    ["Гурил, сүү, өндөг, элсэн чихэрээ жигд зуурна.", "Mix the flour, milk, egg and sugar into a smooth dough."],
+    ["Зуурмагийг 6 бөөм болгож, цагираг хэлбэрээр холбоно.", "Shape the dough into 6 small balls and join them into a ring."],
+    ["Тосоо дунд зэрэг халаагаад пончикоо 2–3 минут эргүүлэн шарна.", "Heat the oil to medium and fry the donut for 2–3 minutes, turning once."],
+    ["Нарийн цаас дээр тосыг нь шимүүлж, нунтаг чихэр цацна.", "Drain on paper and dust with powdered sugar."],
+    ["Дээр нь хөөс цөцгий, зүсэж бэлдсэн гүзээлзгэнээр чимнэ.", "Top with whipped cream and sliced strawberry."]
+  ],
+  "ratings": {"nomin": 5, "oyunaa": 3, "temuulen": 4, "munkhjin": 4, "zolzaya": 3}
+ },
+ {
+  "id": "chicken-noodle-soup",
+  "title": {"mn": "Тахианы махтай гоймонтой шөл", "en": "Chicken noodle soup"},
+  "author": "zolzaya",
+  "tone": "butter",
+  "minutes": 30,
+  "servings": 4,
+  "kcal": 310,
+  "createdAt": "2026-11-25T22:00:00.000Z",
+  "photo": "chicken-noodle-soup.webp",
+  "cats": ["soup", "boiled", "dinner"],
+  "ingredients": [
+    [300, "g", "Тахианы цээж мах", "Chicken breast"],
+    [150, "g", "Гоймон", "Noodles"],
+    [1, "pcs", "Лууван", "Carrot"],
+    [1, "pcs", "Сонгино", "Onion"],
+    [1, "pcs", "Селдерейн иш", "Celery stalk"],
+    [1500, "ml", "Ус", "Water"],
+    [1, "pcs", "Лаврын навч", "Bay leaf"],
+    [null, "", "Шинэхэн ногоо", "Fresh herbs"],
+    [null, "", "Давс, перец (амтаар)", "Salt and pepper (to taste)"]
+  ],
+  "steps": [
+    ["Тахианы махаа хүйтэн усанд хийж буцалгаад хөөсийг нь авна.", "Put the chicken in cold water, bring to a boil and skim the foam."],
+    ["Лаврын навч, давс нэмж бага галд 15 минут чанана.", "Add the bay leaf and salt and simmer for 15 minutes."],
+    ["Махаа гаргаж жижиглээд, лууван, сонгино, селдерейгээ хийнэ.", "Take the chicken out and shred it; add the carrot, onion and celery to the pot."],
+    ["5 минутын дараа гоймон, махаа буцааж хийгээд 6 минут чанана.", "After 5 minutes add the noodles and chicken back and cook for 6 minutes."],
+    ["Шинэхэн ногоо цацаж халуунаар нь идээрэй.", "Sprinkle with fresh herbs and serve hot."]
+  ],
+  "ratings": {"temuulen": 5, "munkhjin": 4, "ganzorig": 4, "ankhbayar": 5, "bolormaa": 5, "oyunaa": 5}
+ },
+ {
+  "id": "celery-juice",
+  "title": {"mn": "Цэлгэр ногоон шүүс", "en": "Green celery juice"},
+  "author": "nomin",
+  "tone": "sage",
+  "minutes": 5,
+  "servings": 1,
+  "kcal": 60,
+  "createdAt": "2026-11-25T10:00:00.000Z",
+  "photo": "celery-juice.webp",
+  "cats": ["drinks", "healthy", "vegetarian"],
+  "ingredients": [
+    [4, "pcs", "Селдерейн иш", "Celery stalks"],
+    [1, "pcs", "Ногоон алим", "Green apple"],
+    [0.5, "pcs", "Өргөст хэмх", "Cucumber"],
+    [0.5, "pcs", "Нимбэг", "Lemon"],
+    [100, "ml", "Ус", "Water"],
+    [null, "", "Мөс", "Ice"]
+  ],
+  "steps": [
+    ["Ногоо, жимсээ угааж том хэрчинэ.", "Wash the vegetables and fruit and chop them roughly."],
+    ["Бүгдийг ус нэмээд блендерт 1 минут нунтаглана.", "Blend everything with the water for 1 minute."],
+    ["Шүүлтүүрээр шүүж, нимбэгний шүүс шахна.", "Strain and squeeze in the lemon juice."],
+    ["Мөстэй аяганд хийж даруй ууна.", "Pour over ice and drink right away."]
+  ],
+  "ratings": {"ankhbayar": 5, "zolzaya": 4, "munkhjin": 4, "temuulen": 5}
+ },
+ {
+  "id": "vanilla-mille-feuille",
+  "title": {"mn": "Ванильтай милфей", "en": "Vanilla mille-feuille"},
+  "author": "bolormaa",
+  "tone": "butter",
+  "minutes": 90,
+  "servings": 6,
+  "kcal": 410,
+  "createdAt": "2026-11-25T04:00:00.000Z",
+  "photo": "vanilla-mille-feuille.webp",
+  "cats": ["baked", "dessert"],
+  "ingredients": [
+    [400, "g", "Давхраат зуурмаг", "Puff pastry"],
+    [500, "ml", "Сүү", "Milk"],
+    [4, "pcs", "Өндөгний шар", "Egg yolks"],
+    [100, "g", "Элсэн чихэр", "Sugar"],
+    [40, "g", "Эрдэнэшишийн цардуул", "Cornstarch"],
+    [1, "tsp", "Ванилин", "Vanilla"],
+    [30, "g", "Цөцгийн тос", "Butter"],
+    [100, "g", "Нунтаг чихэр", "Powdered sugar"],
+    [30, "g", "Хар шоколад", "Dark chocolate"]
+  ],
+  "steps": [
+    ["Зуурмагийг гурван хуудас болгож, сэрээгээр цоолоод 200°C-д 20 минут шарна.", "Cut the pastry into three sheets, prick with a fork and bake at 200°C for 20 minutes."],
+    ["Сүү, шар, элсэн чихэр, цардуулаа тогоонд хутгаж, өтгөрөх хүртэл гал дээр буцалгана.", "Whisk the milk, yolks, sugar and starch in a pot and cook until thick."],
+    ["Ванилин, цөцгийн тос нэмж хөргөнө.", "Stir in the vanilla and butter, then let it cool."],
+    ["Нунтаг чихрийг усаар зуурч, дээд хуудсан дээр өнгөлнө. Хайлуулсан шоколадаар зураас татна.", "Mix the powdered sugar with a little water and spread it on the top sheet. Draw lines with melted chocolate."],
+    ["Хуудас хооронд крем цацаж, давхарлан тавина.", "Pipe the cream between the sheets and stack them."]
+  ],
+  "ratings": {"oyunaa": 5, "zolzaya": 5}
+ },
+ {
+  "id": "pan-pizza",
+  "promo": "vip",
+  "title": {"mn": "Тавган пицца", "en": "Pan pizza"},
+  "author": "ganzorig",
+  "tone": "butter",
+  "minutes": 30,
+  "servings": 2,
+  "kcal": 620,
+  "createdAt": "2026-11-24T16:00:00.000Z",
+  "photo": "pan-pizza.webp",
+  "cats": ["fast", "baked", "dinner"],
+  "ingredients": [
+    [250, "g", "Гурил", "Flour"],
+    [150, "ml", "Бүлээн ус", "Warm water"],
+    [1, "tsp", "Хуурай мөөгөнцөр", "Dry yeast"],
+    [2, "tbsp", "Ургамлын тос", "Oil"],
+    [4, "tbsp", "Улаан лолийн соус", "Tomato sauce"],
+    [150, "g", "Моцарелла бяслаг", "Mozzarella"],
+    [100, "g", "Хиам", "Sausage"],
+    [0.5, "pcs", "Амтат чинжүү", "Bell pepper"],
+    [1, "pinch", "Давс", "Salt"]
+  ],
+  "steps": [
+    ["Гурил, мөөгөнцөр, давс, бүлээн ус, 1 хоолны халбага тосоо холиод зөөлөн зуурна.", "Mix the flour, yeast, salt, warm water and 1 tbsp oil into a soft dough."],
+    ["Тосолсон хайруулын тавганд гараараа дэлгэж, 10 минут амраана.", "Press the dough into an oiled pan and let it rest for 10 minutes."],
+    ["Улаан лолийн соус түрхэж, бяслаг, хиам, чинжүүгээ тавина.", "Spread the tomato sauce, then add the cheese, sausage and pepper."],
+    ["Таглаад дунд галд 12–15 минут, ёроол нь шаргал болтол болгоно.", "Cover and cook on medium heat for 12–15 minutes, until the base is golden."]
+  ],
+  "ratings": {"oyunaa": 5, "temuulen": 5, "nomin": 5, "ankhbayar": 5}
+ },
+ {
+  "id": "mug-cake",
+  "title": {"mn": "Аяганы шоколадтай бялуу", "en": "Chocolate mug cake"},
+  "author": "nomin",
+  "tone": "berry",
+  "minutes": 5,
+  "servings": 1,
+  "kcal": 320,
+  "createdAt": "2026-11-24T10:00:00.000Z",
+  "photo": "mug-cake.webp",
+  "cats": ["dessert", "baked", "snacks"],
+  "ingredients": [
+    [4, "tbsp", "Гурил", "Flour"],
+    [3, "tbsp", "Элсэн чихэр", "Sugar"],
+    [2, "tbsp", "Какао", "Cocoa powder"],
+    [1, "pcs", "Өндөг", "Egg"],
+    [3, "tbsp", "Сүү", "Milk"],
+    [2, "tbsp", "Ургамлын тос", "Oil"],
+    [0.25, "tsp", "Жигнэмэгийн нунтаг", "Baking powder"],
+    [1, "tbsp", "Шоколадны хэсэг", "Chocolate chips"]
+  ],
+  "steps": [
+    ["Том аяганд гурил, чихэр, какао, нунтгаа хутгана.", "In a large mug, mix the flour, sugar, cocoa and baking powder."],
+    ["Өндөг, сүү, тосоо нэмж бөөгнөрөлгүй болтол хутгана.", "Add the egg, milk and oil and stir until smooth."],
+    ["Шоколадны хэсгүүдээ дээр нь хийнэ.", "Drop the chocolate chips on top."],
+    ["Богино долгионы зууханд 70–90 секунд болгоно.", "Microwave for 70–90 seconds."],
+    ["1 минут хөргөөд идээрэй.", "Let it cool for a minute before eating."]
+  ],
+  "ratings": {}
+ },
+ {
+  "id": "one-pan-chicken-rice",
+  "title": {"mn": "Тахианы гуяатай будаа", "en": "One-pan chicken and rice"},
+  "author": "munkhjin",
+  "tone": "peach",
+  "minutes": 50,
+  "servings": 4,
+  "kcal": 560,
+  "createdAt": "2026-11-23T23:00:00.000Z",
+  "photo": "one-pan-chicken-rice.webp",
+  "cats": ["dinner", "fried"],
+  "ingredients": [
+    [4, "pcs", "Тахианы гуя", "Chicken thighs"],
+    [1.5, "cup", "Будаа", "Rice"],
+    [2, "pcs", "Лууван", "Carrots"],
+    [2, "pcs", "Сельдерей", "Celery stalks"],
+    [1, "pcs", "Сонгино", "Onion"],
+    [3, "clove", "Сармис", "Garlic"],
+    [500, "ml", "Тахианы шөл", "Chicken broth"],
+    [1, "pcs", "Ногоон сонгино", "Green onion"],
+    [1, "tsp", "Давс", "Salt"]
+  ],
+  "steps": [
+    ["Тахианы гуяг давсалж, том тавган дээр арьстай талаас нь 6 минут шарна.", "Salt the thighs and sear them skin-side down in a wide pan for 6 minutes."],
+    ["Мах гаргаад, тавган дээрх тос дээр сонгино, сармис, лууван, сельдерейг 4 минут шарна.", "Take the chicken out and sauté the onion, garlic, carrot and celery in the same fat for 4 minutes."],
+    ["Будаа, шөлөө нэмж хутгаад буцалгана.", "Add the rice and broth, stir and bring to a boil."],
+    ["Махаа будаа дээр буцааж тавиад, таглаж, бага галаар 25 минут болгоно.", "Put the chicken back on the rice, cover and cook on low heat for 25 minutes."],
+    ["Ногоон сонгиноор чимээд халуунаар нь аван.", "Sprinkle with green onion and serve hot."]
+  ],
+  "ratings": {"temuulen": 4, "bolormaa": 5, "zolzaya": 5, "oyunaa": 5}
+ },
+ {
+  "id": "orange-juice",
+  "title": {"mn": "Шинэхэн жүржийн шүүс", "en": "Fresh orange juice"},
+  "author": "oyunaa",
+  "tone": "butter",
+  "minutes": 5,
+  "servings": 2,
+  "kcal": 110,
+  "createdAt": "2026-11-23T13:00:00.000Z",
+  "photo": "orange-juice.webp",
+  "cats": ["drinks", "healthy", "breakfast"],
+  "ingredients": [
+    [4, "pcs", "Жүрж", "Oranges"],
+    [1, "tsp", "Зөгийн бал", "Honey"],
+    [null, "", "Мөс", "Ice"],
+    [null, "", "Гаа", "Mint leaves"]
+  ],
+  "steps": [
+    ["Жүржээ угааж, ширээн дээр өнхрүүлээд хагаслана.", "Wash the oranges, roll them on the table and cut them in half."],
+    ["Шүүс шахагчаар шүүсийг нь гаргана.", "Squeeze out the juice."],
+    ["Хүсвэл зөгийн бал нэмж хутгана.", "Stir in the honey if you like."],
+    ["Мөс, гаатай аяганд хийж ууна.", "Serve over ice with mint."]
+  ],
+  "ratings": {}
+ },
+ {
+  "id": "spicy-tofu",
+  "promo": "vip",
+  "title": {"mn": "Халуун ногоотой тофу", "en": "Spicy tofu"},
+  "author": "temuulen",
+  "tone": "sage",
+  "minutes": 15,
+  "servings": 2,
+  "kcal": 240,
+  "createdAt": "2026-11-23T07:00:00.000Z",
+  "photo": "spicy-tofu.webp",
+  "cats": ["vegetarian", "fried", "healthy", "lunch"],
+  "ingredients": [
+    [400, "g", "Тофу", "Tofu"],
+    [2, "clove", "Сармис", "Garlic"],
+    [2, "pcs", "Ногоон сонгино", "Green onions"],
+    [2, "tbsp", "Соёны сүмс", "Soy sauce"],
+    [1, "tbsp", "Халуун ногооны паст", "Chili paste"],
+    [1, "tsp", "Элсэн чихэр", "Sugar"],
+    [100, "ml", "Ус", "Water"],
+    [1, "tbsp", "Ургамлын тос", "Oil"],
+    [1, "tsp", "Цардуул", "Starch"]
+  ],
+  "steps": [
+    ["Тофугаа 2 см-ийн шоо хэлбэрээр хэрчинэ.", "Cut the tofu into 2 cm cubes."],
+    ["Тосонд сармис, сонгиноны цагаан хэсгийг 1 минут хуурна.", "Fry the garlic and the white part of the onions in oil for 1 minute."],
+    ["Паст, соёны сүмс, чихэр, усаа нэмж буцалгана.", "Add the chili paste, soy sauce, sugar and water and bring to a boil."],
+    ["Тофугаа хийж 5 минут зөөлөн хутгаж болгоно.", "Add the tofu and cook gently for 5 minutes."],
+    ["Усанд найруулсан цардуулаар өтгөрүүлж, ногоон сонгино цацна.", "Thicken with the starch mixed in a little water and sprinkle with green onion."]
+  ],
+  "ratings": {"nomin": 5, "oyunaa": 4, "bolormaa": 4, "ganzorig": 3}
+ },
+ {
+  "id": "grilled-chicken-pumpkin-bowl",
+  "title": {"mn": "Шарсан тахиа, хулууны боул", "en": "Grilled chicken and squash bowl"},
+  "author": "bolormaa",
+  "tone": "berry",
+  "minutes": 40,
+  "servings": 2,
+  "kcal": 480,
+  "createdAt": "2026-11-22T22:00:00.000Z",
+  "photo": "grilled-chicken-pumpkin-bowl.webp",
+  "cats": ["grilled", "dinner", "healthy"],
+  "ingredients": [
+    [300, "g", "Тахианы цээж", "Chicken breast"],
+    [300, "g", "Хулуу", "Squash"],
+    [1, "cup", "Булгур", "Bulgur"],
+    [2, "pcs", "Улаан лооль", "Tomatoes"],
+    [1, "pcs", "Улаан сонгино", "Red onion"],
+    [30, "g", "Рукола", "Arugula"],
+    [3, "tbsp", "Исгэлэн цөцгий", "Sour cream"],
+    [1, "tsp", "Паприка", "Paprika"],
+    [2, "tbsp", "Чидун жимсний тос", "Olive oil"]
+  ],
+  "steps": [
+    ["Хулууг шоо болгон хэрчиж, тос, давс цацаад 200°C-д 20 минут шарна.", "Cube the squash, toss with oil and salt and roast at 200°C for 20 minutes."],
+    ["Булгурыг буцалж буй усанд 12 минут чанаад шигшинэ.", "Cook the bulgur in boiling water for 12 minutes and drain."],
+    ["Тахианы махыг паприка, давсаар зуураад гриль эсвэл тавган дээр хоёр талыг нь шарна.", "Rub the chicken with paprika and salt, then grill or pan-sear both sides."],
+    ["Улаан лооль, сонгиныг нарийн зүснэ.", "Slice the tomatoes and onion thin."],
+    ["Аяганд булгур, мах, хулуу, ногоог тавьж, дээр нь исгэлэн цөцгий нэмнэ.", "Fill a bowl with bulgur, chicken, squash and vegetables, and top with sour cream."]
+  ],
+  "ratings": {"ankhbayar": 4, "munkhjin": 3, "ganzorig": 5, "oyunaa": 4, "zolzaya": 5}
+ },
+ {
+  "id": "carrot-soup",
+  "title": {"mn": "Лууванны зөөлөн шөл", "en": "Creamy carrot soup"},
+  "author": "ganzorig",
+  "tone": "peach",
+  "minutes": 25,
+  "servings": 4,
+  "kcal": 190,
+  "createdAt": "2026-11-22T11:00:00.000Z",
+  "photo": "carrot-soup.webp",
+  "cats": ["soup", "boiled", "vegetarian"],
+  "ingredients": [
+    [500, "g", "Лууван", "Carrots"],
+    [1, "pcs", "Сонгино", "Onion"],
+    [1, "pcs", "Төмс", "Potato"],
+    [1, "tsp", "Цагаан гаа (үрсэн)", "Grated ginger"],
+    [800, "ml", "Ногооны шөл", "Vegetable broth"],
+    [100, "ml", "Өтгөн цөцгий", "Cream"],
+    [1, "tbsp", "Цөцгийн тос", "Butter"],
+    [null, "", "Давс, перец (амтаар)", "Salt and pepper (to taste)"]
+  ],
+  "steps": [
+    ["Сонгиноо цөцгийн тосонд зөөлөртөл хуурна.", "Cook the onion in butter until soft."],
+    ["Лууван, төмсөө хэрчиж, цагаан гаатай хамт нэмнэ.", "Add the chopped carrots, potato and ginger."],
+    ["Шөлөө хийж 15 минут, ногоо зөөлөртөл чанана.", "Pour in the broth and simmer for 15 minutes, until the vegetables are soft."],
+    ["Блендерээр зөөлөн болтол нунтаглана.", "Blend until smooth."],
+    ["Цөцгий нэмж, давс перецээр амтална.", "Stir in the cream and season with salt and pepper."]
+  ],
+  "ratings": {"bolormaa": 5, "temuulen": 5, "ankhbayar": 5}
+ },
+ {
+  "id": "tomato-soup",
+  "title": {"mn": "Улаан лолийн шөл", "en": "Tomato soup"},
+  "author": "nomin",
+  "tone": "berry",
+  "minutes": 25,
+  "servings": 4,
+  "kcal": 220,
+  "createdAt": "2026-11-22T03:00:00.000Z",
+  "photo": "tomato-soup.webp",
+  "cats": ["soup", "boiled", "vegetarian"],
+  "ingredients": [
+    [800, "g", "Улаан лоль", "Tomatoes"],
+    [1, "pcs", "Сонгино", "Onion"],
+    [3, "clove", "Сармис", "Garlic"],
+    [2, "tbsp", "Чидуны тос", "Olive oil"],
+    [500, "ml", "Ногооны шөл", "Vegetable broth"],
+    [1, "tsp", "Элсэн чихэр", "Sugar"],
+    [2, "slice", "Талх", "Bread"],
+    [null, "", "Базилик", "Basil"],
+    [null, "", "Давс, перец (амтаар)", "Salt and pepper (to taste)"]
+  ],
+  "steps": [
+    ["Сонгино, сармисаа тосонд 3 минут хуурна.", "Fry the onion and garlic in oil for 3 minutes."],
+    ["Улаан лоль, чихэр, шөлөө нэмж 15 минут буцалгана.", "Add the tomatoes, sugar and broth and simmer for 15 minutes."],
+    ["Талхаа шоо болгон хэрчиж, хайруулд шаргал болтол хуурна.", "Cube the bread and toast it in a pan until golden."],
+    ["Шөлөө блендерээр нунтаглаад давсаар амтална.", "Blend the soup and season with salt."],
+    ["Талх, базиликаар чимэглэж халуунаар нь гаргана.", "Top with the croutons and basil and serve hot."]
+  ],
+  "ratings": {"ganzorig": 3, "temuulen": 5, "ankhbayar": 5, "munkhjin": 5, "oyunaa": 5, "zolzaya": 4}
+ },
+ {
+  "id": "chicken-bean-salad",
+  "title": {"mn": "Тахианы махтай шошны салат", "en": "Chicken and bean salad"},
+  "author": "ankhbayar",
+  "tone": "sage",
+  "minutes": 25,
+  "servings": 2,
+  "kcal": 390,
+  "createdAt": "2026-11-21T16:00:00.000Z",
+  "photo": "chicken-bean-salad.webp",
+  "cats": ["lunch", "healthy", "fast"],
+  "ingredients": [
+    [250, "g", "Тахианы цээж", "Chicken breast"],
+    [200, "g", "Улаан шош (чанасан)", "Kidney beans (cooked)"],
+    [100, "g", "Салатын навч", "Lettuce"],
+    [1, "pcs", "Улаан сонгино", "Red onion"],
+    [1, "pcs", "Улаан чинжүү", "Red pepper"],
+    [2, "pcs", "Улаан лооль", "Tomatoes"],
+    [1, "pcs", "Лайм", "Lime"],
+    [4, "tbsp", "Тараг", "Yogurt"],
+    [1, "pinch", "Кинза", "Cilantro"]
+  ],
+  "steps": [
+    ["Тахианы махыг нарийн туузан хэлбэрээр зүсээд, давс, перецээр зуурч, 8 минут шарна.", "Slice the chicken into strips, season with salt and pepper and fry for 8 minutes."],
+    ["Сонгино, чинжүүг зүсэж, тавган дээр хамт нь 3 минут шарна.", "Slice the onion and pepper and fry them together for 3 minutes."],
+    ["Салатын навчаа ширхэглэж, аяганд хийнэ.", "Tear the lettuce into a bowl."],
+    ["Дээр нь мах, ногоо, шош, хэрчсэн лооль нэмнэ.", "Add the chicken, vegetables, beans and chopped tomato."],
+    ["Тарагаа лаймын шүүс, кинзатай хутгаад дээр нь цацна.", "Mix the yogurt with lime juice and cilantro and spoon it over."]
+  ],
+  "ratings": {"munkhjin": 3, "ganzorig": 4, "nomin": 5, "zolzaya": 3, "temuulen": 4}
+ },
+ {
+  "id": "potato-soup",
+  "title": {"mn": "Төмс луувантай шөл", "en": "Potato and carrot soup"},
+  "author": "munkhjin",
+  "tone": "sky",
+  "minutes": 25,
+  "servings": 4,
+  "kcal": 210,
+  "createdAt": "2026-11-21T08:00:00.000Z",
+  "photo": "potato-soup.webp",
+  "cats": ["soup", "boiled", "dinner", "vegetarian"],
+  "ingredients": [
+    [4, "pcs", "Төмс", "Potatoes"],
+    [2, "pcs", "Лууван", "Carrots"],
+    [1, "pcs", "Сонгино", "Onion"],
+    [100, "g", "Вандуй", "Green peas"],
+    [1200, "ml", "Ногооны шөл", "Vegetable broth"],
+    [1, "tbsp", "Цөцгийн тос", "Butter"],
+    [1, "pcs", "Лаврын навч", "Bay leaf"],
+    [null, "", "Шинэхэн ногоо", "Fresh herbs"],
+    [null, "", "Давс, перец (амтаар)", "Salt and pepper (to taste)"]
+  ],
+  "steps": [
+    ["Сонгино, лууваныг цөцгийн тосонд 4 минут хуурна.", "Fry the onion and carrots in butter for 4 minutes."],
+    ["Төмсөө шоо хэлбэрээр хэрчиж, шөлтэй хамт хийнэ.", "Add the diced potatoes and the broth."],
+    ["Лаврын навч хийж 15 минут чанана.", "Add the bay leaf and cook for 15 minutes."],
+    ["Вандуйгаа нэмж 3 минут буцалгана.", "Add the peas and boil for 3 more minutes."],
+    ["Давс, перецээр амталж, ногоо цацна.", "Season with salt and pepper and sprinkle with herbs."]
+  ],
+  "ratings": {"bolormaa": 4, "nomin": 5}
+ },
+ {
+  "id": "khuushuur",
+  "promo": "vip",
+  "title": {"mn": "Хуушуур", "en": "Khuushuur"},
+  "author": "ankhbayar",
+  "tone": "peach",
+  "minutes": 30,
+  "servings": 4,
+  "kcal": 540,
+  "createdAt": "2026-11-20T22:00:00.000Z",
+  "photo": "khuushuur.webp",
+  "cats": ["fried", "snacks", "dinner"],
+  "ingredients": [
+    [400, "g", "Гурил", "Flour"],
+    [220, "ml", "Ус", "Water"],
+    [500, "g", "Хонины эсвэл үхрийн татсан мах", "Minced mutton or beef"],
+    [1, "pcs", "Сонгино", "Onion"],
+    [2, "clove", "Сармис", "Garlic"],
+    [1, "tsp", "Давс", "Salt"],
+    [1, "pinch", "Перец", "Black pepper"],
+    [300, "ml", "Шарах тос", "Oil for frying"]
+  ],
+  "steps": [
+    ["Гурил, ус, бага зэрэг давсаар хатуувтар зуурмаг зуурч, 10 минут амраана.", "Knead the flour, water and a little salt into a firm dough; let it rest for 10 minutes."],
+    ["Мах, сонгино, сармис, давс, перецээ холиод 3–4 хоолны халбага ус нэмнэ.", "Mix the meat, onion, garlic, salt and pepper; add 3–4 tbsp of water."],
+    ["Зуурмагаа жижиг бөөрөнхий болгоод нимгэн дугуй гулууз элдэнэ.", "Divide the dough into small balls and roll out thin circles."],
+    ["Мах тавьж хагаслан нугалаад ирмэгийг нь чимхэж битүүлнэ.", "Add the filling, fold in half and pinch the edges shut."],
+    ["Халуун тосонд тал бүрийг 3–4 минут шаргал болтол шарна.", "Fry in hot oil for 3–4 minutes per side, until golden."]
+  ],
+  "ratings": {"bolormaa": 4, "temuulen": 5, "zolzaya": 4, "ganzorig": 4}
+ },
+ {
+  "id": "waffles",
+  "title": {"mn": "Цөцгийн тостой вафль", "en": "Waffles with butter and syrup"},
+  "author": "temuulen",
+  "tone": "butter",
+  "minutes": 25,
+  "servings": 4,
+  "kcal": 330,
+  "createdAt": "2026-11-20T15:00:00.000Z",
+  "photo": "waffles.webp",
+  "cats": ["breakfast", "dessert"],
+  "ingredients": [
+    [250, "g", "Гурил", "Flour"],
+    [300, "ml", "Сүү", "Milk"],
+    [2, "pcs", "Өндөг", "Eggs"],
+    [60, "g", "Цөцгийн тос", "Butter"],
+    [2, "tbsp", "Элсэн чихэр", "Sugar"],
+    [2, "tsp", "Жигнэмгийн нунтаг", "Baking powder"],
+    [1, "pinch", "Давс", "Salt"],
+    [3, "tbsp", "Зөгийн бал", "Honey"]
+  ],
+  "steps": [
+    ["Гурил, жигнэмгийн нунтаг, элсэн чихэр, давсаа хольно.", "Mix the flour, baking powder, sugar and salt."],
+    ["Сүү, өндөг, хайлуулсан цөцгийн тосыг хутгаад хуурай хольцод нэмж жигд зуурна.", "Whisk the milk, eggs and melted butter, then stir into the dry mix until smooth."],
+    ["Вафлийн тавагийг халааж, зуурмагаа хийгээд алтлаг болтол 3–4 минут шарна.", "Heat the waffle iron, add the batter and cook for 3–4 minutes until golden."],
+    ["Дээр нь цөцгийн тос тавиад зөгийн бал асгана.", "Top with a knob of butter and drizzle with honey."]
+  ],
+  "ratings": {}
+ },
+ {
+  "id": "buuz",
+  "promo": "vip",
+  "title": {"mn": "Бууз", "en": "Buuz"},
+  "author": "bolormaa",
+  "tone": "lavender",
+  "minutes": 30,
+  "servings": 4,
+  "kcal": 520,
+  "createdAt": "2026-11-20T07:00:00.000Z",
+  "photo": "buuz.webp",
+  "cats": ["steamed", "dinner"],
+  "ingredients": [
+    [400, "g", "Гурил", "Flour"],
+    [200, "ml", "Ус", "Water"],
+    [500, "g", "Хонины эсвэл үхрийн татсан мах", "Minced mutton or beef"],
+    [1, "pcs", "Сонгино", "Onion"],
+    [2, "clove", "Сармис", "Garlic"],
+    [1, "tsp", "Давс", "Salt"],
+    [1, "pinch", "Перец", "Black pepper"]
+  ],
+  "steps": [
+    ["Гурил, усаар зөөлөвтөр зуурмаг зуурч амраана.", "Knead the flour and water into a soft dough and let it rest."],
+    ["Мах, сонгино, сармис, давс, перецээ холиод бага зэрэг ус нэмнэ.", "Mix the meat, onion, garlic, salt and pepper with a splash of water to keep it juicy."],
+    ["Зуурмагаа жижиг дугуй болгон элдээд голд нь мах тавина.", "Roll small circles of dough and put the filling in the middle."],
+    ["Ирмэгийг нь эргүүлэн хуниаж, оройд нь жижиг нүх үлдээнэ.", "Pleat the edges all the way round, leaving a small hole on top."],
+    ["Тосолсон жигнүүрт 15–18 минут уураар жигнэнэ.", "Steam on an oiled steamer for 15–18 minutes."]
+  ],
+  "ratings": {"nomin": 4, "ganzorig": 5, "oyunaa": 4, "ankhbayar": 5, "zolzaya": 5, "temuulen": 4}
+ },
+ {
+  "id": "grilled-chicken",
+  "title": {"mn": "Шарсан тахианы цээж", "en": "Grilled chicken breast"},
+  "author": "oyunaa",
+  "tone": "peach",
+  "minutes": 30,
+  "servings": 2,
+  "kcal": 410,
+  "createdAt": "2026-11-19T21:00:00.000Z",
+  "photo": "grilled-chicken.webp",
+  "cats": ["grilled", "dinner", "healthy"],
+  "ingredients": [
+    [2, "pcs", "Тахианы цээж мах", "Chicken breasts"],
+    [2, "tbsp", "Чидуны тос", "Olive oil"],
+    [2, "clove", "Сармис", "Garlic"],
+    [1, "tsp", "Паприка", "Paprika"],
+    [0.5, "pcs", "Нимбэг", "Lemon"],
+    [1, "pcs", "Халуун чинжүү", "Chili pepper"],
+    [null, "", "Давс, перец (амтаар)", "Salt and pepper (to taste)"]
+  ],
+  "steps": [
+    ["Тахианы цээжээ зөөлөн цохиж ижил зузаантай болгоно.", "Pound the chicken breasts to an even thickness."],
+    ["Тос, сармис, паприка, нимбэг, давс, перецээр 10 минут даршилна.", "Marinate in the oil, garlic, paprika, lemon, salt and pepper for 10 minutes."],
+    ["Халуун хайруулд тал бүрийг 5–6 минут шарна.", "Grill in a hot pan for 5–6 minutes per side."],
+    ["5 минут амрааж, хэрчээд чинжүүтэй гаргана.", "Rest for 5 minutes, slice and serve with the chili."]
+  ],
+  "ratings": {"ganzorig": 5, "munkhjin": 5, "zolzaya": 4, "nomin": 4, "ankhbayar": 4, "temuulen": 4}
+ },
+ {
+  "id": "cheeseburger",
+  "promo": "spotlight",
+  "title": {"mn": "Хурдан чийзбургер", "en": "Quick cheeseburger"},
+  "author": "temuulen",
+  "tone": "butter",
+  "minutes": 30,
+  "servings": 2,
+  "kcal": 680,
+  "createdAt": "2026-11-19T10:00:00.000Z",
+  "photo": "cheeseburger.webp",
+  "cats": ["fast", "grilled", "dinner"],
+  "ingredients": [
+    [300, "g", "Үхрийн татсан мах", "Minced beef"],
+    [2, "pcs", "Бургерын талх", "Burger buns"],
+    [2, "slice", "Чеддар бяслаг", "Cheddar"],
+    [1, "pcs", "Улаан лоль", "Tomato"],
+    [2, "pcs", "Салатны навч", "Lettuce leaves"],
+    [0.5, "pcs", "Сонгино", "Onion"],
+    [4, "slice", "Даршилсан өргөст хэмх", "Pickles"],
+    [2, "tbsp", "Кетчуп, майонез", "Ketchup and mayo"],
+    [null, "", "Давс, перец (амтаар)", "Salt and pepper (to taste)"]
+  ],
+  "steps": [
+    ["Махаа давс, перецээр амталж, хоёр хавтгай котлет хийнэ.", "Season the beef and shape two flat patties."],
+    ["Халуун хайруулд тал бүрийг 3–4 минут шарна.", "Cook in a hot pan for 3–4 minutes per side."],
+    ["Эргүүлсний дараа бяслаг тавьж, таглаад хайлуулна.", "After flipping, add the cheese and cover so it melts."],
+    ["Талхаа хагаслаад хайруулд бага зэрэг шарна.", "Halve the buns and toast them lightly."],
+    ["Соус, салат, котлет, улаан лоль, сонгино, даршилсан хэмхээ давхарлана.", "Stack the sauce, lettuce, patty, tomato, onion and pickles."]
+  ],
+  "ratings": {"nomin": 4, "ganzorig": 5, "oyunaa": 5, "munkhjin": 4}
+ }
+]

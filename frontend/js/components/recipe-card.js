@@ -1,11 +1,14 @@
 // One recipe, in two shapes: the card (big picture) and the tile (square photo, for side lists).
 // The save button works the same everywhere: every [data-save="id"] button on the page stays in step (in other
-// tabs too), and the number on the heart in the menu counts the saved ones. Saves live in core/me.js.
+// tabs too), and the number on the heart in the menu counts the saved ones. Saves live in core/me.js; without an
+// account the heart opens the sign-in window.
 import { t, tr } from "../core/i18n.js";
 import { html } from "../core/html.js";
-import { saved, onMeChange } from "../core/me.js";
+import { account, saved, onMeChange } from "../core/me.js";
 import { icon } from "./icons.js";
+import { avatarContent } from "./avatar.js";
 import { toast } from "./toast.js";
+import { signIn } from "./sign-in.js";
 
 // The picture of a recipe: its photo (any size, any colors: it is cropped to fill the frame), or a plain toned
 // frame with a fork and spoon when there is none.
@@ -23,22 +26,27 @@ export const rating = (r, className) =>
     ? html`<span class="${className}">${icon("star", true)}${r.rating.toFixed(1)}</span>`
     : html`<span class="${className} is-new">${icon("sparkle")}${t("rating.none")}</span>`;
 
-// Price is 1–3 dollar signs; the lit ones are how expensive it is (cheap = 1).
-export const price = (cost) => {
-  const n = cost === "cheap" ? 1 : 2;
-  return html`<b>${"$".repeat(n)}</b><i>${"$".repeat(3 - n)}</i>`;
+// "1 орц", "5 орц": counted from the ingredients, never typed in
+export const ingredientsText = (n) => t(n === 1 ? "ingredients.one" : "ingredients.many").replace("{n}", n);
+
+// Every card is the same size: a toned stage (minutes, rating, the dish, a save heart that shows on hover) and a plain
+// label (category, name, kcal, ingredients).
+// a VIP card also names its owner (photo or first letter, and the name), after the category
+const owner = (r) => {
+  const who = html`<span class="avatar avatar--xs" aria-hidden="true">${avatarContent({ photo: r.authorPhoto, name: r.author })}</span><span>${r.author}</span>`;
+  return r.authorId ? html`<a class="recipe-card__owner" href="/people/${r.authorId}">${who}</a>` : html`<span class="recipe-card__owner">${who}</span>`;
 };
 
-// Every card is the same size: a toned stage (minutes, rating, the dish, buttons that show on hover) and a plain
-// label (category, name, kcal, price).
-export const recipeCard = (r, { eyebrow = t(`filter.${r.cats[0]}`), mod = "", lazy = true, hidden = false } = {}) => html`
-<article class="recipe-card lift${mod}${r.photo ? " has-photo" : ""}" data-tone="${r.tone}" data-id="${r.id}"${hidden ? html` hidden` : ""}>
+export const recipeCard = (r, { eyebrow = r.promo === "spotlight" && r.author ? html`<span>${t(`filter.${r.cats[0]}`)}</span>${owner(r)}` : t(`filter.${r.cats[0]}`), mod = "", lazy = true, hidden = false, edit = false } = {}) => html`
+<article class="recipe-card lift${mod}${r.promo ? ` recipe-card--paid recipe-card--${r.promo}` : ""}${r.photo ? " has-photo" : ""}" data-tone="${r.tone}" data-id="${r.id}"${hidden ? html` hidden` : ""}>
   <div class="recipe-card__stage">
     <span class="recipe-card__time">${icon("clock")}${r.minutes} ${t("unit.min")}</span>
     ${rating(r, "recipe-card__rating")}
     ${picture(r, { lazy })}
+    ${r.promo ? html`<span class="recipe-card__promo" data-promo="${r.promo}">${t(`promo.${r.promo}`)}</span>` : ""}
     <div class="recipe-card__actions">
-      <a class="btn btn--accent btn--lg btn--sm" href="/recipe/${r.id}" tabindex="-1">${t("action.view")}${icon("utensils")}</a>
+      ${edit ? html`<a class="icon-btn" href="/recipe/${r.id}/edit" aria-label="${t("action.edit")}: ${tr(r.title)}" title="${t("action.edit")}">${icon("edit")}</a>` : ""}
+      <a class="icon-btn icon-btn--accent" href="/recipe/${r.id}" tabindex="-1" aria-label="${t("action.view")}: ${tr(r.title)}">${icon("arrow")}</a>
       ${saveButton(r)}
     </div>
   </div>
@@ -47,10 +55,9 @@ export const recipeCard = (r, { eyebrow = t(`filter.${r.cats[0]}`), mod = "", la
     <h3 class="recipe-card__title"><a href="/recipe/${r.id}">${tr(r.title)}</a></h3>
     <p class="recipe-card__meta">
       <span class="recipe-card__kcal">${icon("flame")}${r.kcal != null ? `${r.kcal} ${t("unit.kcal")}` : "—"}</span>
-      <span class="recipe-card__price" role="img" aria-label="${t("cost.label")}: ${t(`cost.${r.cost}`)}">${price(r.cost)}</span>
+      <span class="recipe-card__count">${icon("leaf")}${ingredientsText(r.ingredientCount)}</span>
     </p>
   </div>
-  <button class="recipe-card__toggle" type="button" aria-label="${tr(r.title)}" tabindex="-1"></button>
 </article>`;
 
 // Compact photo tile: the photo fills the square, title and rating sit on a soft shade at the bottom.
@@ -65,7 +72,8 @@ export const recipeTile = (r) => html`
   </div>
 </article>`;
 
-export const recipeGrid = (list) => html`<div class="recipe-grid" data-recipes>${list.map((r) => recipeCard(r))}</div>`;
+// edit: a pencil on each card (the list of your own recipes)
+export const recipeGrid = (list, { edit = false } = {}) => html`<div class="recipe-grid" data-recipes>${list.map((r) => recipeCard(r, { edit }))}</div>`;
 export const recipeTiles = (list) => html`<div class="recipe-tiles">${list.map(recipeTile)}</div>`;
 
 // restart a CSS animation on an element
@@ -105,7 +113,8 @@ export function initSaves() {
   document.addEventListener("click", (e) => {
     const button = e.target.closest("[data-save]");
     if (!button) return;
-    const on = saved.toggle(button.dataset.save); // → onMeChange → syncSaves
+    if (!account.user) return signIn(); // saving needs an account
+    const on = saved.toggle(button.dataset.save, () => toast(t("save.failed"), { icon: "alert", muted: true })); // → onMeChange → syncSaves
     replay(button, "is-pop");
     if (on) burst(button);
     for (const c of document.querySelectorAll("[data-saved-count]")) replay(c, "is-bump");
@@ -115,22 +124,11 @@ export function initSaves() {
   syncSaves();
 }
 
-// Phones have no hover: tap a card to show its buttons (one card at a time); tap elsewhere or press Esc to hide them.
+// A photo that does not load is dropped; the toned frame stays.
 let cardsStarted = false;
 export function initRecipeCards() {
   if (cardsStarted) return;
   cardsStarted = true;
-  const close = (except) => {
-    for (const card of document.querySelectorAll(".recipe-card.is-open")) if (card !== except) card.classList.remove("is-open");
-  };
-  document.addEventListener("click", (e) => {
-    const toggle = e.target.closest(".recipe-card__toggle");
-    if (!toggle) return close();
-    const card = toggle.closest(".recipe-card");
-    close(card);
-    card.classList.toggle("is-open");
-  });
-  document.addEventListener("keydown", (e) => e.key === "Escape" && close());
   // a photo that does not load is dropped; the toned frame stays
   document.addEventListener("error", (e) => e.target.matches?.("img.photo") && e.target.remove(), true);
 }

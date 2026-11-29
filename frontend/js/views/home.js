@@ -1,10 +1,11 @@
 // Page: home. Loads the recipes, returns the markup; behavior lives in features/home/home.js.
-// What it shows (and only this): the banner, the categories (they open the Recipes page), recipe of the day,
-// quick meals (8) and new (4). A recipe is never shown twice on this page.
+// What it shows (and only this): the banner, the categories (they open the Recipes page), the top-right card (the paid "VIP" recipe),
+// featured (paid, up to 4), quick meals (8) and new (4). A recipe is never shown twice on this page.
 import { SITE } from "../core/site.js";
 import { t } from "../core/i18n.js";
 import { html } from "../core/html.js";
 import { getRecipes } from "../core/api.js";
+import { spotlightToday, promotedFirst, FEATURED_ON_HOME } from "../core/promo.js";
 import { icon } from "../components/icons.js";
 import { art } from "../components/art.js";
 import { section } from "../components/section-head.js";
@@ -13,7 +14,7 @@ import { categoryRow } from "../components/category-card.js";
 import { recipeGrid, recipeTiles, recipeCard } from "../components/recipe-card.js";
 import { CATEGORIES } from "../data/categories.js";
 
-// Recipe of the day: rotates daily through the 5 best-rated recipes that have a photo.
+// The top-right card: the paid "VIP" recipe; with none paid, one of the 5 best-rated recipes with a photo (changes daily).
 export function featuredToday(pool, now = new Date()) {
   const top = pool
     .filter((r) => r.photo && r.rating != null)
@@ -41,14 +42,14 @@ const hero = (recipes) => html`
     <p class="hero__lede">${t("hero.lede")}</p>
     <div class="hero__actions">
       <a class="btn btn--accent btn--lg" href="/recipes">${t("action.browse")}${icon("arrow")}</a>
-      <a class="btn btn--soft btn--lg" href="/recipe/new">${t("action.add")}${icon("plus")}</a>
+      <a class="btn btn--soft btn--lg" data-spin href="/recipe/new">${t("action.add")}${icon("plus")}</a>
     </div>
   </div>
   <div class="stage" aria-hidden="true">
     ${DECOR.map(([name, x, y, s, r, sec, d, front]) => html`<span class="stage__decor${front ? " stage__decor--front" : ""}" style="--x:${x}%;--y:${y}%;--s:${s}%;--r:${r}deg;--t:${sec}s;--d:${d}s">${art(name)}</span>`)}
-    <div class="stage__fallback">${art("burger")}</div>
+    <div class="stage__fallback"><img src="/assets/burger.webp" width="800" height="800" alt="" fetchpriority="high" decoding="async"></div>
     <canvas></canvas>
-    <p class="chip stage__float stage__float--facts"><span>${icon("clock")}<b>${t("hero.quick")}</b></span><span>${icon("wallet")}<b>${t("hero.budget")}</b></span></p>
+    <p class="chip stage__float stage__float--facts"><span>${icon("clock")}<b>${t("hero.quick")}</b></span><span>${icon("leaf")}<b>${t("hero.few")}</b></span></p>
     ${recipes.length
       ? html`<p class="chip stage__float stage__float--people">
           <span class="avatars">${recipes.filter((r) => r.photo).slice(0, 3).map((r) => html`<i data-tone="${r.tone}"><img src="${r.photo}" alt="" width="28" height="28" loading="lazy"></i>`)}</span>
@@ -60,11 +61,15 @@ const hero = (recipes) => html`
 
 export async function view() {
   const recipes = await getRecipes();
-  const newest = recipes.slice(0, 4);
-  const rest = recipes.slice(4);
-  const today = featuredToday(rest);
+  const spot = spotlightToday(recipes);
+  const others = recipes.filter((r) => r !== spot);
+  const newest = others.filter((r) => !r.promo).slice(0, 4); // a paid recipe is never hidden among the small tiles
+  const rest = others.filter((r) => !newest.includes(r));
+  const today = spot ?? featuredToday(rest);
+  // Онцлох: up to 4 paid recipes (they take turns every hour when more are paid); quick meals: the others, quickest first
+  const featured = promotedFirst(rest.filter((r) => r.promo && r !== today)).slice(0, FEATURED_ON_HOME).filter((r) => r.promo);
   const quick = rest
-    .filter((r) => r !== today)
+    .filter((r) => r !== today && !featured.includes(r))
     .sort((a, b) => a.minutes - b.minutes || (b.rating ?? 0) - (a.rating ?? 0))
     .slice(0, 8);
 
@@ -76,10 +81,11 @@ export async function view() {
   <div class="dash__main">
     ${hero(recipes)}
     ${section({ id: "categories", title: t("section.filters") }, html`${searchBar()}${categoryRow(CATEGORIES)}`)}
-    ${quick.length ? section({ id: "popular", title: t("section.quick"), href: "/recipes?sort=quick" }, recipeGrid(quick)) : ""}
+    ${featured.length ? section({ id: "featured", title: t("section.featured") }, recipeGrid(featured)) : ""}
+    ${quick.length ? section({ id: "popular", title: t("section.quick"), href: "/recipes?cat=t15" }, recipeGrid(quick)) : ""}
   </div>
   <aside class="dash__side" aria-label="${t("feature.aria")}">
-    ${today ? recipeCard(today, { eyebrow: html`${icon("sun")}${t("feature.chip")}`, mod: " recipe-card--feature", lazy: false }) : ""}
+    ${today ? recipeCard(today, { mod: " recipe-card--feature", lazy: false }) : ""}
     ${newest.length ? section({ id: "new", title: t("section.new"), href: "/recipes" }, recipeTiles(newest)) : ""}
   </aside>
 </div>`,

@@ -18,5 +18,7 @@
     { "binding": "DB", "database_name": "food-recipe-db", "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create", "migrations_dir": "db/migrations" }
   ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "food-recipe-media" }],
+  // the OAuth client id of "Sign in with Google" (public, not a secret); empty hides the Google button
+  "vars": { "GOOGLE_CLIENT_ID": "" },
   "observability": { "enabled": true }
 }

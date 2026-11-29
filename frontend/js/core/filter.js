@@ -1,10 +1,10 @@
 // The Recipes page's search, category and order, as pure functions over the recipe list (tests/filter.test.js).
 // The address holds the state (?q=…&cat=…&sort=…) so a filtered page can be shared or reloaded.
 import { tagsOf } from "../data/categories.js";
+import { promotedFirst } from "./promo.js";
 
 export const SORTS = {
   new: (a, b) => b.createdAt.localeCompare(a.createdAt),
-  quick: (a, b) => a.minutes - b.minutes || (b.rating ?? 0) - (a.rating ?? 0),
   rating: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || b.createdAt.localeCompare(a.createdAt),
 };
 
@@ -34,4 +34,4 @@ export function matches(r, { q, cat }) {
   return words.every((w) => hay.includes(w));
 }
 
-export const filterRecipes = (list, state) => list.filter((r) => matches(r, state)).sort(SORTS[state.sort]);
+export const filterRecipes = (list, state, now = new Date()) => promotedFirst(list.filter((r) => matches(r, state)).sort(SORTS[state.sort]), now, list);
