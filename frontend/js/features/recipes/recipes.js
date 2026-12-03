@@ -1,7 +1,6 @@
 // Recipes page behavior: typing, a category or an order updates the address and shows the matching cards, in
 // order, PAGE (18) at a time: the next batch is drawn when the end of the list comes near. A card drawn once is reused.
 import { filterRecipes, toQuery } from "../../core/filter.js";
-import { initScrollers } from "../../components/category-card.js";
 import { recipeCard } from "../../components/recipe-card.js";
 import { countText, PAGE } from "../../views/recipes.js";
 
@@ -14,7 +13,6 @@ export function init({ data, signal }) {
   const empty = document.querySelector("[data-empty]");
   const more = document.querySelector("[data-more]");
   const cards = new Map([...grid.querySelectorAll(".recipe-card")].map((el) => [el.dataset.id, el]));
-  initScrollers();
 
   let shown = [];
   let limit = PAGE;

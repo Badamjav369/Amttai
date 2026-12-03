@@ -132,3 +132,18 @@ test("a reset link also confirms the email", async () => {
   const done = await phone.post("/api/auth/reset", { token: tokenOf(env.MAIL_OUTBOX[0]), password: "brand new pass" });
   assert.equal((await done.json()).user.verified, true);
 });
+
+test("one person can add only so many recipes and pictures in an hour", async () => {
+  const env = newEnv();
+  const cook = browser(env);
+  await cook.signUp("Тогооч", "busy@example.com");
+  const empty = () => {
+    const f = new FormData();
+    f.set("data", "{}");
+    return f;
+  };
+  for (let i = 0; i < 10; i++) assert.equal((await cook.call("/api/recipes", { method: "POST", body: empty() })).status, 400);
+  assert.equal((await cook.call("/api/recipes", { method: "POST", body: empty() })).status, 429, "the 11th recipe in an hour waits");
+  for (let i = 0; i < 20; i++) await cook.call("/api/me/photo", { method: "PUT", body: new FormData() });
+  assert.equal((await cook.call("/api/me/photo", { method: "PUT", body: new FormData() })).status, 429, "the 21st picture in an hour waits");
+});

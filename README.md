@@ -1,4 +1,4 @@
-# Cookjor — Өнөөдөр юу идэх вэ?
+# amttai — Өнөөдөр юу идэх вэ?
 
 Завгүй залуус, оюутнуудад зориулсан хоолны жорын сайт: хурдан, хямд, олон төрлийн хоол. Хэрэглэгч жор үзэж, хадгалж, өөрөө жороо нэмнэ. Сайт хоёр хэлтэй (mn / en), light / dark загвартай.
 
@@ -10,24 +10,24 @@ Node.js **22.13+** хэрэгтэй (`node:sqlite` ашигладаг). Build, d
 
 ```bash
 npm run dev      # http://localhost:5173 — frontend + backend нэг port, нэг процесс, live reload
-npm test         # node:test — дүрэм, шүүлтүүр, формат, API-г бүхэлд нь (48 тест)
+npm test         # node:test — дүрэм, шүүлтүүр, формат, API-г бүхэлд нь
 npm run seed     # тест өгөгдлийг дахин оруулна (доор)
 npm run lh       # Lighthouse-д зориулсан горим (brotli, cache, live reload-гүй)
 ```
 
 `npm run dev` нь wrangler-гүйгээр backend-ийг ажиллуулна: D1-ийн оронд `.data/dev.sqlite` (эхлэхдээ `db/migrations/*.sql`-ийг дарааллаар нь нэг удаа хэрэгжүүлнэ), R2-ийн оронд `.data/media/` хавтас. Анхны 15 жор руу буцах бол `.data/`-г устгаад дахин асаа. Backend-ийн файл өөрчилбөл серверээ дахин асаана (frontend нь live reload).
 
-Өөр port: `PORT=3000 npm run dev`. Хуудас бүрийн URL нь `index.html`-ийг буцаана; сайт нь single page: shell (side bar, header, footer) нэг удаа зурагдаж, холбоос дарахад зөвхөн `<main>` солигдоно (`js/core/router.js`).
+Өөр port: `PORT=3000 npm run dev`. Хуудас бүрийн URL нь `index.html`-ийг буцаана; сайт нь single page: shell (side bar, header) нэг удаа зурагдаж, холбоос дарахад зөвхөн `<main>` солигдоно (`js/core/router.js`).
 
 ### Cloudflare руу анх удаа deploy хийх
 
 ```bash
 npm install
-npx wrangler d1 create food-recipe-db          # гарсан database_id-г wrangler.jsonc-д тавина
-npx wrangler r2 bucket create food-recipe-media
-npm run db:migrate                             # schema (remote D1). Тест өгөгдөл production-д орохгүй
-npm run deploy
+npm run setup     # Cloudflare-д нэвтэрч, D1 (amttai-db), R2 (amttai-media)-г үүсгээд database_id-г wrangler.jsonc-д бичнэ
+npm run deploy    # D1 schema (migration) → Worker. Дараагийн удаа зөвхөн үүнийг ажиллуулна
 ```
+
+`npm run setup`-ыг дахин ажиллуулахад аюулгүй: байгаа зүйлийг дахин үүсгэхгүй. `.dev.vars`-д `GOOGLE_CLIENT_ID` байвал wrangler.jsonc руу хуулна. Тест өгөгдөл production-д орохгүй.
 
 ## UX: хэнд, юунд зориулсан бэ
 
@@ -52,6 +52,7 @@ db/migrations/                  0001_init.sql (schema), 0002_seed.sql (хоос�
 db/seed/                        users.json (8 хэрэглэгч, saved жагсаалт), recipes.json (22 жор: орц, алхам, үнэлгээ), photos/ (зургууд)
 scripts/seed.mjs                тест өгөгдлийг DB-д, зургийг photo store-д (R2) оруулна
 scripts/local-bindings.mjs      dev болон тестэд D1, R2-ийн орлох хувилбар
+scripts/setup.mjs               Cloudflare-ийн D1, R2-г нэг удаа үүсгэнэ (`npm run setup`)
 tests/                          node:test
 dev.mjs  wrangler.jsonc
 ```
@@ -128,23 +129,49 @@ users ──< sessions
 3. Гарсан Client ID-г **local**-д `.dev.vars` файлд (git-д орохгүй): `GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com`, **deploy**-д `wrangler.jsonc` дахь `vars.GOOGLE_CLIENT_ID`-д бич.
 4. Client ID хоосон бол Google товч харагдахгүй, имэйлээр нэвтрэх хэвээр ажиллана.
 
+## Жорын орчуулга (mn ↔ en)
+Хэрэглэгч жороо нэг хэлээр бичнэ, нөгөө хэл рүү автоматаар орчуулагдана: `backend/translate.js`, Workers AI (`wrangler.jsonc` `"ai"`, загвар `@cf/google/gemma-4-26b-a4b-it`). Нэр, орц, алхмыг нэг дор орчуулна. Кирилл үсэг давамгайлбал монголоор бичсэн гэж үзээд англи руу, эсрэгээрээ бол монгол руу.
+- Жор нэмэх, засах хариу орчуулгыг хүлээхгүй (`ctx.waitUntil`). Орчуулга бүтэлгүйтвэл жор бичсэн хэлээрээ хоёр талд харагдсаар байна.
+- Жор засах формд дэлгэц дээрх хэлээрх текст гарна, хадгалахад дахин орчуулна.
+- **local** (`npm run dev`): `.dev.vars`-д `CLOUDFLARE_ACCOUNT_ID=…`, `CLOUDFLARE_API_TOKEN=…` ("Workers AI: Read" эрхтэй token) байвал орчуулна, үгүй бол орчуулахгүй.
+- **production**: тохиргоо хэрэггүй (Workers AI өдөрт үнэгүй хэмжээтэй).
+- Өмнө нэмэгдсэн жорыг орчуулах бол засаад дахин хадгална.
+
 ## Имэйл (баталгаажуулах, нууц үг сэргээх)
 `backend/mail.js` орчноос нь хамаарч илгээнэ:
 - **local** (`npm run dev`): тохиргоо хэрэггүй. Имэйл явуулахгүй, холбоосыг **терминал дээр** `[mail] to …` гэж хэвлэнэ, түүнийг browser-т нээнэ.
-- **production**: [Resend](https://resend.com)-д бүртгүүлж API key авна. `npx wrangler secret put RESEND_API_KEY`, илгээгчийн хаягийг `wrangler.jsonc` `vars.MAIL_FROM`-д (`Cookjor <no-reply@таны-домэйн>`; домэйнээ Resend дээр баталгаажуулна).
+- **production**: Resend тохируулаагүй бол имэйл явахгүй, хэрэглэгч имэйлээ баталгаажуулж чадахгүй (жор нэмэх боломжгүй).
 - тест: `env.MAIL_OUTBOX = []` массивт орно.
+
+Имэйл бүр энгийн текст, HTML (улбар товчтой) хоёр хувилбартай, хэрэглэгчийн хэлээр явна. Холбоос `SITE_URL`-аар эхэлнэ (хоосон бол хүсэлт ирсэн хаягаар).
+
+**Домэйн холбосны дараа (нэг удаа):**
+1. Cloudflare dashboard → Workers → amttai → Settings → Domains → домэйнээ (жишээ нь `amttai.mn`) нэмнэ.
+2. [Resend](https://resend.com)-д бүртгүүлээд Domains → Add domain → домэйнээ оруулна. Гарсан DNS бичлэгүүдийг (MX, SPF TXT, DKIM TXT) Cloudflare DNS-д нэмнэ (Resend-ийн "Auto configure" Cloudflare-д шууд нэмж чадна). Resend дээр "Verified" болтол хүлээнэ.
+3. Resend → API Keys → "Sending access" key үүсгээд: `npx wrangler secret put RESEND_API_KEY`
+4. `wrangler.jsonc` `vars`: `"SITE_URL": "https://amttai.mn"`, `"MAIL_FROM": "amttai <no-reply@amttai.mn>"`
+5. `npm run deploy`. Шинэ бүртгэл үүсгээд имэйл ирж байгааг шалгана.
 
 ## VIP ба Онцлох (төлбөртэй байр)
 Жор нэмэх үед (эсвэл жорын хуудасны "VIP / Онцлох" товчоор) хэрэглэгч байраа сонгож төлнө. Үнэ, хоног нь нэг газар: `frontend/js/core/promo.js` (`PLANS`, `SPOTLIGHT_SLOTS`). Сервер өөрөө үнийг тогтооно, браузераас авахгүй.
 - **VIP** (илүү үнэтэй, алтлаг): нүүр хуудасны баруун дээд карт + жагсаалтын хамгийн эхний байр, хайлт юу ч байсан. Нэгэн зэрэг `SPOTLIGHT_SLOTS` (3) хүртэл, олон бол өдөр тутам ээлжилнэ. D1-д `promo='spotlight'`.
-- **Онцлох** (улбар): жагсаалтад VIP-ийн дараа, бүгд нь (хязгааргүй), хайлт, ангилалд тохирвол. Нүүр хуудсанд 4 хүртэл. Олон бол цаг тутам ээлжилнэ. D1-д `promo='vip'`.
+- **Онцлох** (улбар): жагсаалтад VIP-ийн шууд дараа, бүгд нь, хайлт, ангилалд тохирвол. Нэгэн зэрэг `FEATURED_SLOTS` (8) хүртэл. Нүүр хуудсанд 4 хүртэл. Олон бол цаг тутам ээлжилнэ. D1-д `promo='vip'`.
 - Хугацаа дуусмагц жор автоматаар ердийн болно. Үүнтэй адил төрлийн байраа дахин авбал хугацаа нэмэгдэнэ.
 
-Төлбөр: `backend/orders.js`. `npm run dev` дээр `PAY_MODE=test` тул "Төлөх" товч шууд төлсөнд тооцно (туршилт). Бодит төлбөр (QPay г.м) холбохдоо төлбөр орсны дараа `POST /api/pay/webhook` руу `{ "orderId": "…" }` илгээж, header-д `x-webhook-secret` тавина (`wrangler secret put PAY_WEBHOOK_SECRET`). `PAY_MODE`-ыг production дээр бүү тавь.
+Төлбөр: `backend/orders.js`, `backend/qpay.js`.
+- **local** (`npm run dev`): `PAY_MODE=test` тул "Төлөх" товч шууд төлсөнд тооцно (туршилт). `PAY_MODE`-ыг production дээр бүү тавь.
+- **QPay**: захиалга бүрт QPay invoice үүсгэнэ. Цонхонд QR (компьютер), банкны аппын холбоосууд (утас) гарна. Цонх нээлттэй байх хооронд 4 секунд тутам төлбөрийг шалгана. QPay төлбөрийн дараа `/api/pay/qpay?order=…` руу callback илгээнэ. Callback гарын үсэггүй тул сервер QPay-ээс өөрөө асууж (`/v2/payment/check`), бүтэн дүн орсон бол л байрыг идэвхжүүлнэ.
+- QPay-тэй гэрээ хийсний дараа авах 3 зүйл: username, password, invoice code. Тохируулах нь:
+  ```
+  npx wrangler secret put QPAY_USERNAME
+  npx wrangler secret put QPAY_PASSWORD
+  ```
+  `wrangler.jsonc` `vars`: `"QPAY_INVOICE_CODE": "…"`, `"SITE_URL": "https://amttai.mn"` (callback-д). Эхлээд туршихдаа `"QPAY_BASE_URL": "https://merchant-sandbox.qpay.mn"`, бодит төлбөрт хоосон үлдээнэ. Дараа нь `npm run deploy`.
+- Local-д QPay турших бол `.dev.vars`-д `PAY_MODE`-гүйгээр `QPAY_USERNAME`, `QPAY_PASSWORD`, `QPAY_INVOICE_CODE`, `QPAY_BASE_URL` бичнэ (callback local руу ирэхгүй, цонхны шалгалт ажиллана). `npm run dev` нь `PAY_MODE=test`-ийг өөрөө тавьдаг тул `.dev.vars`-д `PAY_MODE=` (хоосон) нэмнэ.
 
 Гараар тавих бол (төлбөр авсны дараа; `promo_until` нь UTC, `Z`-тэй):
 ```
-npx wrangler d1 execute food-recipe-db --remote --command "UPDATE recipes SET promo='spotlight', promo_until=strftime('%Y-%m-%dT%H:%M:%fZ','now','+3 days') WHERE id='…'"
+npx wrangler d1 execute amttai-db --remote --command "UPDATE recipes SET promo='spotlight', promo_until=strftime('%Y-%m-%dT%H:%M:%fZ','now','+3 days') WHERE id='…'"
 # Онцлох: promo='vip'  (VIP нь promo='spotlight')     цуцлах: UPDATE recipes SET promo=NULL, promo_until=NULL WHERE id='…'
 ```
 Захиалгууд: `SELECT * FROM orders ORDER BY created_at DESC LIMIT 50`. Local-д `npm run seed` нь 1 VIP, 4 Онцлох-той туршилтын өгөгдөл оруулна.
@@ -152,7 +179,7 @@ npx wrangler d1 execute food-recipe-db --remote --command "UPDATE recipes SET pr
 ## Мэдэгдсэн жорууд (report)
 Админ UI байхгүй, D1-ээс шууд уншина:
 ```bash
-npx wrangler d1 execute food-recipe-db --remote --command "SELECT r.recipe_id, r.reason, r.note, r.created_at, c.title_mn FROM reports r JOIN recipes c ON c.id = r.recipe_id ORDER BY r.created_at DESC LIMIT 50"
+npx wrangler d1 execute amttai-db --remote --command "SELECT r.recipe_id, r.reason, r.note, r.created_at, c.title_mn FROM reports r JOIN recipes c ON c.id = r.recipe_id ORDER BY r.created_at DESC LIMIT 50"
 ```
 Жорыг устгахдаа `DELETE FROM recipes WHERE id = '…'` (орц, алхам, үнэлгээ, report хамт устна).
 
@@ -169,9 +196,9 @@ npx wrangler d1 execute food-recipe-db --remote --command "SELECT r.recipe_id, r
 | GET | `/api/people/:id` | хүний нийтийн хуудас: `{ person: { name, photo, recipeCount, followerCount, following }, recipes }` (имэйл харагдахгүй) · 404 |
 | PUT, DELETE | `/api/follow/:id` | дагах / дагахаа болих → 204 · 400 (өөрийгөө) · 401 · 404 · 429 |
 | GET | `/api/following` | миний дагсан хүмүүс, шинэ нь эхэнд: `{ people: [{ id, name, photo, recipeCount }] }` · 401 |
-| POST | `/api/recipes/:id/order` | `{ plan: vip\|spotlight }` (зөвхөн эзэн) → `{ order, testPay }` 201 · 400 · 401 · 403 · 409 (`already_featured`, `full`) · 429 |
-| POST | `/api/orders/:id/pay` | зөвхөн `PAY_MODE=test` үед: төлсөнд тооцно → `{ order }` · 501 |
-| POST | `/api/pay/webhook` | `x-webhook-secret` + `{ orderId }` → төлсөнд тооцно · 401 · 404 |
+| POST | `/api/recipes/:id/order` | `{ plan: vip\|spotlight }` (зөвхөн эзэн) → `{ order, pay: qpay\|test, invoice? }` 201 · 400 · 401 · 403 · 409 (`already_featured`, `full`) · 429 · 501 · 502 |
+| POST | `/api/orders/:id/pay` | test: төлсөнд тооцно · QPay: төлсөн эсэхийг QPay-ээс асууна → `{ order }` (status pending \| paid) · 401 · 403 · 404 · 501 · 502 |
+| GET/POST | `/api/pay/qpay?order=` | QPay-ийн callback: QPay-ээс асууж шалгана → `{ order }` · 404 · 502 |
 | DELETE | `/api/recipes/:id` | зөвхөн өөрийн жор → 204 · 401 · 403 · 404 |
 | GET | `/api/me` | `{ user \| null, saved: [id], mine: [id], following: [userId], googleClientId }` |
 | DELETE | `/api/me` | бүртгэл устгах: `{ current }` (нууц үг) эсвэл Google бүртгэлд `{ email }` → 204. Session, хадгалсан, үнэлгээ, профайл зураг устна; нэмсэн жорууд нэргүй үлдэнэ · 400 · 401 |
@@ -196,7 +223,6 @@ npx wrangler d1 execute food-recipe-db --remote --command "SELECT r.recipe_id, r
 ## Хийгдээгүй зүйлс
 
 - Зургийг жижигрүүлэх (одоо хэрэглэгчийн зураг хэвээрээ, ≤5MB), жорын жагсаалт 500-аас хэтрэхэд хуудаслалт.
-- Хэрэглэгчийн нэмсэн жор нэг л хэлтэй (бичсэн хэлээрээ хоёр хэл дээр харагдана).
 
 ## Push хийхээсээ өмнө
 
@@ -211,5 +237,8 @@ npx wrangler d1 execute food-recipe-db --remote --command "SELECT r.recipe_id, r
 
 - `npm run dev` нь DB-д жор байхгүй үед (анхны ажиллуулалт) өөрөө оруулна. Одоо байгаа DB-г шинэчлэх: `npm run seed` (server-ээ зогсоогоод).
 - `npm run seed` нь өмнөх тест өгөгдлийг (email-ээр нь хэрэглэгч, id-аар нь жор) солино. Жинхэнэ хэрэглэгчийн account, жорыг хөндөхгүй. Тест жор дээрх хадгалалт, үнэлгээ нь жортой хамт шинэчлэгдэнэ.
-- Тест хэрэглэгчид: `bolormaa`, `ganzorig`, `oyunaa`, `temuulen`, `nomin`, `ankhbayar`, `zolzaya`, `munkhjin` + `@cookjor.test`. Нууц үг бүгдэд `Cookjor123`.
+- Тест хэрэглэгчид: `bolormaa`, `ganzorig`, `oyunaa`, `temuulen`, `nomin`, `ankhbayar`, `zolzaya`, `munkhjin` + `@amttai.test`. Нууц үг бүгдэд `Amttai123`.
+- Цолын туршилт: `mango@` (Сарангэрэл, Манго), `grape@` (Батбаяр, Усан үзэм), `cherry@` (Энхтуяа, Интоор), `strawberry@` (Төмөр, Гүзээлзгэнэ), `seed@` (Мөнхзул, цолгүй), `mixed@amttai.test` (Хосоо, заримыг нь түгжээтэй) — нууц үг `Amttai123`. 300 дагагч `fanNNN@amttai.test`. Өгөгдлийг `scripts/showcase.mjs` үүсгэнэ (жорын зураг давтагдана).
+- Өөрийн account-д хамгийн дээд цолыг (Хан боргоцой, achievement бүгд дээд шатандаа) өгөх: `npm run seed -- --owner <таны email>`. Нууц үг, өөрийн жорууд чинь хэвээр үлдэнэ.
+- Өмнөх seed-ийн тест account (`@amttai.test`) seed бүрт цэвэрлэгдэнэ.
 - Жор нэмэх: `db/seed/recipes.json`-д нэмж, зургийг `db/seed/photos/`-д хийнэ.

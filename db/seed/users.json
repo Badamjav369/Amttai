@@ -1,13 +1,13 @@
 {
- "password": "Cookjor123",
+ "password": "Amttai123",
  "users": [
-  {"key": "bolormaa", "name": "Болормаа", "email": "bolormaa@cookjor.test", "createdAt": "2026-10-20T09:00:00.000Z", "saved": ["pan-pizza", "mug-cake", "chicken-black-bean-bowl", "mushroom-soup", "potato-soup"]},
-  {"key": "ganzorig", "name": "Ганзориг", "email": "ganzorig@cookjor.test", "createdAt": "2026-10-22T10:00:00.000Z", "saved": ["grilled-chicken-pumpkin-bowl", "potato-soup", "vanilla-mille-feuille", "chicken-black-bean-bowl", "buuz", "grilled-chicken", "strawberry-mochi-donut", "khuushuur"]},
-  {"key": "oyunaa", "name": "Оюунаа", "email": "oyunaa@cookjor.test", "createdAt": "2026-10-24T11:00:00.000Z", "saved": ["cheeseburger", "buuz", "pan-pizza", "chicken-noodle-soup", "spicy-tofu", "carrot-soup", "celery-juice", "one-pan-chicken-rice", "potato-soup"]},
-  {"key": "temuulen", "name": "Тэмүүлэн", "email": "temuulen@cookjor.test", "createdAt": "2026-10-26T12:00:00.000Z", "saved": ["grilled-chicken", "one-pan-chicken-rice", "mug-cake", "chicken-noodle-soup", "egg-ramen", "carrot-soup"]},
-  {"key": "nomin", "name": "Номин", "email": "nomin@cookjor.test", "createdAt": "2026-10-28T13:00:00.000Z", "saved": ["strawberry-mochi-donut", "potato-soup", "vanilla-mille-feuille", "cheeseburger", "grilled-chicken-pumpkin-bowl", "chicken-black-bean-bowl", "chicken-bean-salad"]},
-  {"key": "ankhbayar", "name": "Анхбаяр", "email": "ankhbayar@cookjor.test", "createdAt": "2026-10-30T14:00:00.000Z", "saved": ["vanilla-mille-feuille", "chicken-noodle-soup", "buuz", "spicy-tofu", "celery-juice", "orange-juice", "egg-ramen"]},
-  {"key": "zolzaya", "name": "Золзаяа", "email": "zolzaya@cookjor.test", "createdAt": "2026-11-01T15:00:00.000Z", "saved": ["grilled-chicken-pumpkin-bowl", "pan-pizza", "orange-juice", "buuz", "strawberry-mochi-donut", "chicken-black-bean-bowl", "mug-cake"]},
-  {"key": "munkhjin", "name": "Мөнхжин", "email": "munkhjin@cookjor.test", "createdAt": "2026-11-03T16:00:00.000Z", "saved": ["tomato-soup", "chicken-black-bean-bowl", "egg-ramen", "strawberry-mochi-donut", "pan-pizza", "grilled-chicken", "chicken-noodle-soup"]}
+  {"key": "bolormaa", "name": "Болормаа", "email": "bolormaa@amttai.test", "createdAt": "2026-10-20T09:00:00.000Z", "saved": ["pan-pizza", "mug-cake", "chicken-black-bean-bowl", "mushroom-soup", "potato-soup"]},
+  {"key": "ganzorig", "name": "Ганзориг", "email": "ganzorig@amttai.test", "createdAt": "2026-10-22T10:00:00.000Z", "saved": ["grilled-chicken-pumpkin-bowl", "potato-soup", "vanilla-mille-feuille", "chicken-black-bean-bowl", "buuz", "grilled-chicken", "strawberry-mochi-donut", "khuushuur"]},
+  {"key": "oyunaa", "name": "Оюунаа", "email": "oyunaa@amttai.test", "createdAt": "2026-10-24T11:00:00.000Z", "saved": ["cheeseburger", "buuz", "pan-pizza", "chicken-noodle-soup", "spicy-tofu", "carrot-soup", "celery-juice", "one-pan-chicken-rice", "potato-soup"]},
+  {"key": "temuulen", "name": "Тэмүүлэн", "email": "temuulen@amttai.test", "createdAt": "2026-10-26T12:00:00.000Z", "saved": ["grilled-chicken", "one-pan-chicken-rice", "mug-cake", "chicken-noodle-soup", "egg-ramen", "carrot-soup"]},
+  {"key": "nomin", "name": "Номин", "email": "nomin@amttai.test", "createdAt": "2026-10-28T13:00:00.000Z", "saved": ["strawberry-mochi-donut", "potato-soup", "vanilla-mille-feuille", "cheeseburger", "grilled-chicken-pumpkin-bowl", "chicken-black-bean-bowl", "chicken-bean-salad"]},
+  {"key": "ankhbayar", "name": "Анхбаяр", "email": "ankhbayar@amttai.test", "createdAt": "2026-10-30T14:00:00.000Z", "saved": ["vanilla-mille-feuille", "chicken-noodle-soup", "buuz", "spicy-tofu", "celery-juice", "orange-juice", "egg-ramen"]},
+  {"key": "zolzaya", "name": "Золзаяа", "email": "zolzaya@amttai.test", "createdAt": "2026-11-01T15:00:00.000Z", "saved": ["grilled-chicken-pumpkin-bowl", "pan-pizza", "orange-juice", "buuz", "strawberry-mochi-donut", "chicken-black-bean-bowl", "mug-cake"]},
+  {"key": "munkhjin", "name": "Мөнхжин", "email": "munkhjin@amttai.test", "createdAt": "2026-11-03T16:00:00.000Z", "saved": ["tomato-soup", "chicken-black-bean-bowl", "egg-ramen", "strawberry-mochi-donut", "pan-pizza", "grilled-chicken", "chicken-noodle-soup"]}
  ]
 }

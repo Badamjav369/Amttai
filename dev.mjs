@@ -15,7 +15,7 @@ import { createHash } from "node:crypto";
 import { existsSync, watch } from "node:fs";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { openD1, openR2 } from "./scripts/local-bindings.mjs";
+import { openD1, openR2, openAI } from "./scripts/local-bindings.mjs";
 import { seed } from "./scripts/seed.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL("./frontend", import.meta.url)));
@@ -63,11 +63,13 @@ const vars = Object.fromEntries(
     .filter(Boolean)
     .map(([, k, v]) => [k, v.replace(/^["']|["']$/g, "")]),
 );
-const env = worker ? { PAY_MODE: "test", ...vars, DB: openD1(join(DATA, "dev.sqlite"), MIGRATIONS), MEDIA: openR2(join(DATA, "media")) } : {};
+// translating recipes (backend/translate.js) works here too when .dev.vars has a Cloudflare account and token
+const ai = vars.CLOUDFLARE_ACCOUNT_ID && vars.CLOUDFLARE_API_TOKEN ? { AI: openAI(vars.CLOUDFLARE_ACCOUNT_ID, vars.CLOUDFLARE_API_TOKEN) } : {};
+const env = worker ? { PAY_MODE: "test", ...vars, ...ai, DB: openD1(join(DATA, "dev.sqlite"), MIGRATIONS), MEDIA: openR2(join(DATA, "media")) } : {};
 // a database without recipes (the first run) is filled with test data: db/seed/, see scripts/seed.mjs
 if (env.DB && !(await env.DB.prepare("SELECT 1 AS found FROM recipes LIMIT 1").first())) {
   const r = await seed(env);
-  console.log(`test data added: ${r.recipes} recipes, ${r.users} people (sign in as <name>@cookjor.test, password ${r.password})`);
+  console.log(`test data added: ${r.recipes} recipes, ${r.users} people (sign in as <name>@amttai.test, password ${r.password})`);
 }
 const ctx = { waitUntil: (p) => Promise.resolve(p).catch(console.error), passThroughOnException() {} };
 
@@ -134,4 +136,4 @@ http
       res.writeHead(404, { "content-type": "text/plain" }).end("Not found");
     }
   })
-  .listen(PORT, () => console.log(`Cookjor → http://localhost:${PORT}  (${LIVE ? "dev, live reload" : "prod-like, for Lighthouse"}; API ${worker ? "backend/index.js + .data/" : "not built yet"})`));
+  .listen(PORT, () => console.log(`amttai → http://localhost:${PORT}  (${LIVE ? "dev, live reload" : "prod-like, for Lighthouse"}; API ${worker ? "backend/index.js + .data/" : "not built yet"})`));

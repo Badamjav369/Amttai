@@ -6,6 +6,14 @@ import { json, fail } from "./http.js";
 import { newRecipeId } from "./slug.js";
 import { MEDIA_PREFIX, newMediaKey, sniffImage } from "./media.js";
 import { currentUser } from "./auth.js";
+import { reviewsOf, reviewPhotoKeys } from "./feedback.js";
+import { achievementsOf, standing } from "../frontend/js/core/achievements.js";
+import { translateRecipe } from "./translate.js";
+import { spend } from "./limits.js";
+
+// how many recipes one person can add and save changes to, so nobody fills the database or the photo store
+const ADD_LIMITS = (id) => [[`recipe-add:hour:${id}`, 10, 3600], [`recipe-add:day:${id}`, 30, 86400]];
+const EDIT_LIMITS = (id) => [[`recipe-edit:hour:${id}`, 60, 3600]];
 
 const COLUMNS = "id, title_mn, title_en, author, tone, minutes, servings, kcal, rating, rating_count, photo, promo, promo_until, created_at, (SELECT photo FROM users WHERE users.id = recipes.user_id) AS author_photo, user_id AS author_id";
 const LIST_LIMIT = 500;
@@ -49,14 +57,28 @@ export function toRecipe(row, { cats, ingredients, steps = null }) {
 }
 
 export async function listRecipes(env) {
-  const [recipes, cats, ingredients] = await env.DB.batch([
+  const [recipes, cats, ingredients, followers] = await env.DB.batch([
     env.DB.prepare(`SELECT ${COLUMNS} FROM recipes ORDER BY created_at DESC LIMIT ?`).bind(LIST_LIMIT),
     env.DB.prepare(`SELECT recipe_id, category_id FROM recipe_categories WHERE recipe_id IN ${NEWEST} ORDER BY recipe_id, position`).bind(LIST_LIMIT),
     env.DB.prepare(`SELECT recipe_id, name_mn, name_en FROM ingredients WHERE recipe_id IN ${NEWEST} ORDER BY recipe_id, position`).bind(LIST_LIMIT),
+    env.DB.prepare("SELECT followee_id, COUNT(*) AS n FROM follows GROUP BY followee_id"),
   ]);
   const c = byRecipe(cats.results);
   const i = byRecipe(ingredients.results);
-  return json({ recipes: recipes.results.map((r) => toRecipe(r, { cats: c.get(r.id) ?? [], ingredients: i.get(r.id) ?? [] })) });
+  const list = recipes.results.map((r) => toRecipe(r, { cats: c.get(r.id) ?? [], ingredients: i.get(r.id) ?? [] }));
+  return json({ recipes: withAuthorRank(list, new Map(followers.results.map((f) => [f.followee_id, f.n]))) });
+}
+
+// each recipe gets authorRank: its author's rank 0–5 (worked out like on their page, from their
+// recipes in the list and their followers), or null; a card shows it small, so a good cook's recipes are easy to trust
+export function withAuthorRank(list, followers) {
+  const byAuthor = new Map();
+  for (const r of list) if (r.authorId) byAuthor.set(r.authorId, [...(byAuthor.get(r.authorId) ?? []), r]);
+  const rank = new Map();
+  for (const [id, recipes] of byAuthor) {
+    rank.set(id, standing(achievementsOf({ recipes, followers: followers.get(id) ?? 0 })).rank);
+  }
+  return list.map((r) => ({ ...r, authorRank: r.author && r.authorId ? rank.get(r.authorId) ?? null : null }));
 }
 
 // the recipes one person added, newest first (their public page)
@@ -84,12 +106,16 @@ async function loadRecipe(env, id) {
   return row ? toRecipe(row, { cats: cats.results, ingredients: ingredients.results, steps: steps.results }) : null;
 }
 
-// (for a signed-in person it also says what they rated it: myRating, 1–5 or null)
+// (for a signed-in person it also says what they rated it: myRating, 1–5 or null, and their review: myReview;
+// reviews: what people wrote or photographed, newest first)
 export async function getRecipe(request, env, id) {
   const recipe = await loadRecipe(env, id);
   if (!recipe) return fail(404, "not_found", "No such recipe");
   const user = await currentUser(request, env);
-  recipe.myRating = user ? await env.DB.prepare("SELECT stars FROM ratings WHERE user_id = ? AND recipe_id = ?").bind(user.id, id).first("stars") : null;
+  const mine = user ? await env.DB.prepare("SELECT stars, comment, photo FROM ratings WHERE user_id = ? AND recipe_id = ?").bind(user.id, id).first() : null;
+  recipe.myRating = mine?.stars ?? null;
+  recipe.myReview = mine ? { stars: mine.stars, comment: mine.comment ?? null, photo: mine.photo ?? null } : null;
+  recipe.reviews = await reviewsOf(env, id);
   return json({ recipe });
 }
 
@@ -147,6 +173,8 @@ export async function createRecipe(request, env, ctx) {
   const user = await currentUser(request, env);
   if (!user) return fail(401, "unauthorized", "Sign in to add a recipe");
   if (!user.email_verified_at) return fail(403, "email_unverified", "Confirm your email to add a recipe");
+  const slow = await spend(env, ADD_LIMITS(user.id));
+  if (slow) return slow;
   const form = await readRecipeForm(request, env);
   if (form.error) return form.error;
   const { r, bytes, contentType } = form;
@@ -165,6 +193,7 @@ export async function createRecipe(request, env, ctx) {
         .bind(id, user.id, r.title, r.title, user.name, toneOf(r.cats[0]), r.minutes, r.servings, r.kcal, mediaKey ? MEDIA_PREFIX + mediaKey : null, mediaKey),
       ...partsOf(db, id, r),
     ]);
+    ctx.waitUntil(translateRecipe(env, id)); // the other language, after the answer
     return json({ recipe: await loadRecipe(env, id) }, 201, { location: `/api/recipes/${id}` });
   } catch (err) {
     // the row was not written: do not leave its photo behind
@@ -181,6 +210,8 @@ export async function updateRecipe(request, env, ctx, id) {
   const row = await env.DB.prepare("SELECT user_id, media_key FROM recipes WHERE id = ?").bind(id).first();
   if (!row) return fail(404, "not_found", "No such recipe");
   if (row.user_id !== user.id) return fail(403, "forbidden", "Only the person who added this recipe can change it");
+  const slow = await spend(env, EDIT_LIMITS(user.id));
+  if (slow) return slow;
   const form = await readRecipeForm(request, env);
   if (form.error) return form.error;
   const { r, bytes, contentType, remove } = form;
@@ -203,6 +234,7 @@ export async function updateRecipe(request, env, ctx, id) {
     throw err;
   }
   if ((bytes || remove) && row.media_key) ctx.waitUntil(env.MEDIA.delete(row.media_key)); // the old picture is not kept
+  ctx.waitUntil(translateRecipe(env, id));
   return json({ recipe: await loadRecipe(env, id) });
 }
 
@@ -210,11 +242,12 @@ export async function updateRecipe(request, env, ctx, id) {
 export async function deleteRecipe(request, env, ctx, id) {
   const user = await currentUser(request, env);
   if (!user) return fail(401, "unauthorized", "Sign in first");
+  const reviewPhotos = await reviewPhotoKeys(env, "recipe_id", id); // read before the rows go with the recipe
   const gone = await env.DB.prepare("DELETE FROM recipes WHERE id = ? AND user_id = ? RETURNING media_key").bind(id, user.id).first();
   if (!gone) {
     const exists = await env.DB.prepare("SELECT 1 AS x FROM recipes WHERE id = ?").bind(id).first();
     return exists ? fail(403, "forbidden", "Only the person who added this recipe can delete it") : fail(404, "not_found", "No such recipe");
   }
-  if (gone.media_key && env.MEDIA) ctx.waitUntil(env.MEDIA.delete(gone.media_key));
+  for (const key of [gone.media_key, ...reviewPhotos]) if (key && env.MEDIA) ctx.waitUntil(env.MEDIA.delete(key));
   return new Response(null, { status: 204 });
 }

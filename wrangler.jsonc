@@ -1,11 +1,9 @@
 // One Cloudflare config for the whole product: one Worker that serves frontend/ and answers /api/*.
-// First deploy: create the database and the bucket once, put the database_id below, then migrate and deploy:
-//   npx wrangler d1 create food-recipe-db
-//   npx wrangler r2 bucket create food-recipe-media
-//   npm run db:migrate && npm run deploy
+// First deploy: `npm install`, `npm run setup` (signs in, creates the database and the bucket, writes the database_id
+// below), then `npm run deploy` (the database schema, then the Worker). After that only `npm run deploy`.
 // `npm run dev` does not need any of this: it uses local stand-ins (scripts/local-bindings.mjs).
 {
-  "name": "food-recipe",
+  "name": "amttai",
   "main": "backend/index.js",
   "compatibility_date": "2026-11-01",
   "assets": {
@@ -15,10 +13,20 @@
     "run_worker_first": ["/api/*"]
   },
   "d1_databases": [
-    { "binding": "DB", "database_name": "food-recipe-db", "database_id": "REPLACE_WITH_ID_FROM_wrangler_d1_create", "migrations_dir": "db/migrations" }
+    { "binding": "DB", "database_name": "amttai-db", "database_id": "74fb3faa-0048-4829-8878-0edee1476ab8", "migrations_dir": "db/migrations" }
   ],
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "food-recipe-media" }],
-  // the OAuth client id of "Sign in with Google" (public, not a secret); empty hides the Google button
-  "vars": { "GOOGLE_CLIENT_ID": "" },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "amttai-media" }],
+  // Workers AI: translates a recipe someone adds into the other language (backend/translate.js)
+  "ai": { "binding": "AI" },
+  // GOOGLE_CLIENT_ID: "Sign in with Google" (public, not a secret; empty hides the Google button)
+  // SITE_URL: the domain once it is connected (e.g. https://amttai.mn): mail links and QPay's callback use it
+  // MAIL_FROM: the sender, on a domain confirmed at Resend (secret RESEND_API_KEY) · QPAY_*: README "VIP ба Онцлох"
+  "vars": {
+    "GOOGLE_CLIENT_ID": "223482204805-9oitsgfaflph3o6rii1spn04f0q5bi3j.apps.googleusercontent.com",
+    "SITE_URL": "",
+    "MAIL_FROM": "",
+    "QPAY_INVOICE_CODE": "",
+    "QPAY_BASE_URL": ""
+  },
   "observability": { "enabled": true }
 }

@@ -1,3 +1,3 @@
-// The one place for the site's name and year.
+// The one place for the site's name.
 
-export const SITE = { name: "Cookjor", year: 2026 };
+export const SITE = { name: "amttai" };

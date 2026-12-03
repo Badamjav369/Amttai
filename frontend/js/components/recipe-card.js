@@ -6,7 +6,7 @@ import { t, tr } from "../core/i18n.js";
 import { html } from "../core/html.js";
 import { account, saved, onMeChange } from "../core/me.js";
 import { icon } from "./icons.js";
-import { avatarContent } from "./avatar.js";
+import { rankBadge } from "./rank.js";
 import { toast } from "./toast.js";
 import { signIn } from "./sign-in.js";
 
@@ -20,38 +20,40 @@ export const picture = (r, { lazy = true } = {}) =>
 export const saveButton = (r, className = "") =>
   html`<button class="icon-btn ${className}" type="button" data-save="${r.id}" aria-pressed="${saved.has(r.id)}" aria-label="${t("action.save")}: ${tr(r.title)}">${icon("heart")}</button>`;
 
-// the rating, or a "new" mark for a recipe nobody has rated yet
+// the rating and how many rated it, or a "new" mark for a recipe nobody has rated yet
+// a well-rated recipe's star shines: "good" from 4.3 (2 ratings or more), "top" from 4.7 (3 or more)
+export const starsGlow = (r) => (r.rating >= 4.7 && r.ratingCount >= 3 ? "top" : r.rating >= 4.3 && r.ratingCount >= 2 ? "good" : "");
 export const rating = (r, className) =>
   r.rating != null
-    ? html`<span class="${className}">${icon("star", true)}${r.rating.toFixed(1)}</span>`
+    ? html`<span class="${className}"${starsGlow(r) ? html` data-stars="${starsGlow(r)}"` : ""}>${icon("star", true)}${r.rating.toFixed(1)}<span class="rating-count">(${r.ratingCount})</span></span>`
     : html`<span class="${className} is-new">${icon("sparkle")}${t("rating.none")}</span>`;
+
+// a paid place: VIP (spotlight) gets a crown, Онцлох (vip) a star; also on the recipe page
+export const promoSeal = (promo, className = "") =>
+  html`<span class="seal ${className}" data-promo="${promo}">${icon(promo === "spotlight" ? "crown" : "star", true)}${t(`promo.${promo}`)}</span>`;
 
 // "1 орц", "5 орц": counted from the ingredients, never typed in
 export const ingredientsText = (n) => t(n === 1 ? "ingredients.one" : "ingredients.many").replace("{n}", n);
 
-// Every card is the same size: a toned stage (minutes, rating, the dish, a save heart that shows on hover) and a plain
-// label (category, name, kcal, ingredients).
-// a VIP card also names its owner (photo or first letter, and the name), after the category
-const owner = (r) => {
-  const who = html`<span class="avatar avatar--xs" aria-hidden="true">${avatarContent({ photo: r.authorPhoto, name: r.author })}</span><span>${r.author}</span>`;
-  return r.authorId ? html`<a class="recipe-card__owner" href="/people/${r.authorId}">${who}</a>` : html`<span class="recipe-card__owner">${who}</span>`;
-};
-
-export const recipeCard = (r, { eyebrow = r.promo === "spotlight" && r.author ? html`<span>${t(`filter.${r.cats[0]}`)}</span>${owner(r)}` : t(`filter.${r.cats[0]}`), mod = "", lazy = true, hidden = false, edit = false } = {}) => html`
-<article class="recipe-card lift${mod}${r.promo ? ` recipe-card--paid recipe-card--${r.promo}` : ""}${r.photo ? " has-photo" : ""}" data-tone="${r.tone}" data-id="${r.id}"${hidden ? html` hidden` : ""}>
+// Every card is the same size: a toned stage (minutes, the author's medallion, the dish, a save heart that shows on
+// hover) and a plain label (category and rating, name, kcal, ingredients).
+// the author's rank: their photo in their rank's halo in the photo's top corner and a thin line in its colour over the label
+// (components/rank.js), from the first rank (Гүзээлзгэнэ) up; the rating sits at the end of the category line
+const SHOWN_RANK = 1;
+export const recipeCard = (r, { eyebrow = t(`filter.${r.cats[0]}`), mod = "", lazy = true, hidden = false, edit = false } = {}) => html`
+<article class="recipe-card lift${mod}${r.promo ? ` recipe-card--paid recipe-card--${r.promo}` : ""}${r.photo ? " has-photo" : ""}" data-tone="${r.tone}" data-id="${r.id}"${r.authorRank >= SHOWN_RANK ? html` data-rank="${r.authorRank}"` : ""}${hidden ? html` hidden` : ""}>
   <div class="recipe-card__stage">
     <span class="recipe-card__time">${icon("clock")}${r.minutes} ${t("unit.min")}</span>
-    ${rating(r, "recipe-card__rating")}
+    ${r.authorRank >= SHOWN_RANK ? rankBadge(r.authorRank, { name: r.author, photo: r.authorPhoto }) : ""}
     ${picture(r, { lazy })}
-    ${r.promo ? html`<span class="recipe-card__promo" data-promo="${r.promo}">${t(`promo.${r.promo}`)}</span>` : ""}
+    ${r.promo ? promoSeal(r.promo, "recipe-card__promo") : ""}
     <div class="recipe-card__actions">
       ${edit ? html`<a class="icon-btn" href="/recipe/${r.id}/edit" aria-label="${t("action.edit")}: ${tr(r.title)}" title="${t("action.edit")}">${icon("edit")}</a>` : ""}
-      <a class="icon-btn icon-btn--accent" href="/recipe/${r.id}" tabindex="-1" aria-label="${t("action.view")}: ${tr(r.title)}">${icon("arrow")}</a>
       ${saveButton(r)}
     </div>
   </div>
   <div class="recipe-card__sheet">
-    <p class="recipe-card__eyebrow">${eyebrow}</p>
+    <p class="recipe-card__eyebrow"><span>${eyebrow}</span>${rating(r, "recipe-card__rating")}</p>
     <h3 class="recipe-card__title"><a href="/recipe/${r.id}">${tr(r.title)}</a></h3>
     <p class="recipe-card__meta">
       <span class="recipe-card__kcal">${icon("flame")}${r.kcal != null ? `${r.kcal} ${t("unit.kcal")}` : "—"}</span>
@@ -60,21 +62,8 @@ export const recipeCard = (r, { eyebrow = r.promo === "spotlight" && r.author ? 
   </div>
 </article>`;
 
-// Compact photo tile: the photo fills the square, title and rating sit on a soft shade at the bottom.
-export const recipeTile = (r) => html`
-<article class="recipe-tile lift" data-tone="${r.tone}" data-id="${r.id}">
-  ${picture(r)}
-  <span class="recipe-tile__time">${icon("clock")}${r.minutes} ${t("unit.min")}</span>
-  ${saveButton(r)}
-  <div class="recipe-tile__info">
-    <h3 class="recipe-tile__title"><a href="/recipe/${r.id}">${tr(r.title)}</a></h3>
-    ${rating(r, "recipe-tile__rating")}
-  </div>
-</article>`;
-
 // edit: a pencil on each card (the list of your own recipes)
 export const recipeGrid = (list, { edit = false } = {}) => html`<div class="recipe-grid" data-recipes>${list.map((r) => recipeCard(r, { edit }))}</div>`;
-export const recipeTiles = (list) => html`<div class="recipe-tiles">${list.map(recipeTile)}</div>`;
 
 // restart a CSS animation on an element
 const replay = (el, className) => {

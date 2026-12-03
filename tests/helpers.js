@@ -5,9 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import worker from "../backend/index.js";
 import { openD1, openR2 } from "../scripts/local-bindings.mjs";
+import { fileURLToPath } from "node:url"; // a real path on Windows too (URL.pathname is "/D:/…%20…")
 
 export const newEnv = (extra = {}) => ({
-  DB: openD1(":memory:", new URL("../db/migrations", import.meta.url).pathname),
+  DB: openD1(":memory:", fileURLToPath(new URL("../db/migrations", import.meta.url))),
   MEDIA: openR2(mkdtempSync(join(tmpdir(), "r2-"))),
   ...extra,
 });

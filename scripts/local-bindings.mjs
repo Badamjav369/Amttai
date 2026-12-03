@@ -101,3 +101,18 @@ export function openR2(dir) {
     },
   };
 }
+
+// Workers AI (env.AI) for `npm run dev`, through Cloudflare's REST API: .dev.vars CLOUDFLARE_ACCOUNT_ID and
+// CLOUDFLARE_API_TOKEN (a token with "Workers AI: Read"). Answers like the binding does (the result alone).
+export const openAI = (account, token) => ({
+  async run(model, input) {
+    const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || !body.success) throw new Error(`Workers AI answered ${res.status} ${JSON.stringify(body.errors ?? "")}`);
+    return body.result;
+  },
+});

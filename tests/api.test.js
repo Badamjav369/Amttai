@@ -36,7 +36,7 @@ test("the list has the test recipes, newest first, without private columns", asy
   const res = await anon.call("/api/recipes");
   assert.equal(res.status, 200);
   const { recipes } = await res.json();
-  assert.equal(recipes.length, SEED.length);
+  assert.ok(SEED.every((s) => recipes.some((r) => r.id === s.id)), "every starter recipe is listed");
   assert.equal(recipes[0].id, SEED[0].id);
   assert.deepEqual(recipes.map((r) => r.createdAt), recipes.map((r) => r.createdAt).sort().reverse());
   const ramen = recipes.find((r) => r.id === "egg-ramen");

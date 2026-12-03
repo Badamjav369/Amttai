@@ -1,7 +1,9 @@
 // The crop window for a recipe photo: the picture sits under a fixed frame (same shape as the photo on the recipe
 // page); drag it, zoom with the slider, the wheel or +/− and the arrow keys, then keep what is inside the frame.
-// The kept part is drawn to a canvas and comes back as a small JPEG, so the upload is always light.
+// The kept part is drawn to a canvas, at most `width` pixels wide, and comes back as WebP (JPEG where the browser cannot
+// write WebP): a 5 MB phone photo leaves as about 100–300 KB, so the upload, the photo store and every page stay light.
 //   const file = await cropPhoto(original);   // a File, or null when the person cancelled
+//   cropPhoto(original, { shape: "round", width: 600 })   // another frame (.crop--round, .crop--cover), a smaller file
 // The frame's shape is set in CSS (.crop); this reads it from the page.
 import { t } from "../core/i18n.js";
 import { html } from "../core/html.js";
@@ -9,7 +11,7 @@ import { html } from "../core/html.js";
 const OUT_WIDTH = 1200;
 const MAX_ZOOM = 4;
 
-export function cropPhoto(file) {
+export function cropPhoto(file, { shape = "", width = OUT_WIDTH } = {}) {
   const opener = document.activeElement;
   const url = URL.createObjectURL(file);
   const dialog = document.createElement("dialog");
@@ -18,7 +20,7 @@ export function cropPhoto(file) {
   dialog.innerHTML = html`
     <form method="dialog" class="dialog__box">
       <h2 class="dialog__title" id="crop-title">${t("crop.title")}</h2>
-      <div class="crop" tabindex="0" aria-label="${t("crop.title")}"><img class="crop__img" alt="" draggable="false"></div>
+      <div class="crop${shape ? ` crop--${shape}` : ""}" tabindex="0" aria-label="${t("crop.title")}"><img class="crop__img" alt="" draggable="false"></div>
       <input class="crop__zoom" type="range" min="1" max="${MAX_ZOOM}" step="0.01" value="1" aria-label="${t("crop.zoom")}">
       <div class="dialog__actions">
         <button class="btn btn--soft" value="cancel">${t("action.cancel")}</button>
@@ -112,7 +114,7 @@ export function cropPhoto(file) {
       if (dialog.returnValue === "broken") return finish(file); // not a picture the browser can open: let the checks speak
       if (dialog.returnValue !== "ok") return finish(null);
       const s = scale();
-      const outW = Math.min(OUT_WIDTH, Math.round(W / s));
+      const outW = Math.min(width, Math.round(W / s));
       const canvas = document.createElement("canvas");
       canvas.width = outW;
       canvas.height = Math.round((outW * H) / W);
@@ -121,7 +123,10 @@ export function cropPhoto(file) {
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, -x / s, -y / s, W / s, H / s, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob((blob) => finish(blob ? new File([blob], "photo.jpg", { type: "image/jpeg" }) : file), "image/jpeg", 0.9);
+      // WebP first; a browser that cannot write it hands back a PNG (bigger), so then JPEG
+      const save = (type, quality, next) =>
+        canvas.toBlob((blob) => (blob?.type === type ? finish(new File([blob], `photo.${type.split("/")[1]}`, { type })) : next ? next() : finish(file)), type, quality);
+      save("image/webp", 0.85, () => save("image/jpeg", 0.88));
     });
   });
 }

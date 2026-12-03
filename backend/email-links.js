@@ -16,7 +16,8 @@ export async function mailLink(request, env, ctx, user, kind, lang) {
     env.DB.prepare("DELETE FROM email_tokens WHERE user_id = ? AND kind = ?").bind(user.id, kind),
     env.DB.prepare("INSERT INTO email_tokens (id, user_id, kind, expires_at) VALUES (?, ?, ?, ?)").bind(await sha256(token), user.id, kind, new Date(Date.now() + HOURS[kind] * 3600e3).toISOString()),
   ]);
-  const link = `${new URL(request.url).origin}/${PAGE[kind]}?token=${token}`;
+  // SITE_URL (wrangler.jsonc vars): the domain people know, whichever address the request came to
+  const link = `${env.SITE_URL || new URL(request.url).origin}/${PAGE[kind]}?token=${token}`;
   // a mail that cannot be sent is logged, not shown: the person can ask for another
   const job = sendLink(env, { kind, lang, to: user.email, name: user.name, link }).catch((err) => console.error(err));
   if (ctx) ctx.waitUntil(job);

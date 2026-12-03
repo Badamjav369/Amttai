@@ -13,7 +13,7 @@ let state = GUEST;
 
 const listeners = new Set();
 const accountListeners = new Set();
-const channel = "BroadcastChannel" in globalThis ? new BroadcastChannel("cookjor-me") : null;
+const channel = "BroadcastChannel" in globalThis ? new BroadcastChannel("amttai-me") : null;
 
 function set(next, { announce = false } = {}) {
   const other = next.user?.id !== state.user?.id;

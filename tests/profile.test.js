@@ -105,3 +105,38 @@ test("the photo: only real images, ≤ 5 MB; a new one replaces the old; it can 
   await Promise.all(waits);
   assert.equal((await b.call(url2)).status, 404);
 });
+
+test("the cover picture: same rules as the photo, kept apart from it, shown on the public page", async () => {
+  const coverForm = (bytes, type = "image/png") => {
+    const form = new FormData();
+    form.set("cover", new File([bytes], "cover.png", { type }));
+    return form;
+  };
+  assert.equal((await b.call("/api/me/cover", { method: "PUT", body: coverForm(PNG) })).status, 401);
+  assert.equal((await b.call("/api/me/cover", { method: "DELETE" })).status, 401);
+  await b.signUp("Бат", "bat@example.com");
+  const fake = await b.call("/api/me/cover", { method: "PUT", body: coverForm(new TextEncoder().encode("<svg></svg>"), "image/png") });
+  assert.equal(fake.status, 415);
+  assert.deepEqual((await fake.json()).error.fields, { cover: "photo_type" });
+  assert.equal((await b.call("/api/me/cover", { method: "PUT", body: coverForm(new Uint8Array(5 * 1024 * 1024 + 1)) })).status, 413);
+  assert.equal((await b.call("/api/me/cover", { method: "PUT", body: photoForm(PNG) })).status, 400, "the field is called cover");
+
+  const photo = (await (await b.call("/api/me/photo", { method: "PUT", body: photoForm(PNG) })).json()).user.photo;
+  const first = await (await b.call("/api/me/cover", { method: "PUT", body: coverForm(PNG) })).json();
+  assert.match(first.user.cover, /^\/api\/media\/media\/[\w-]{36}\/[0-9a-f-]{36}$/);
+  assert.equal(first.user.photo, photo, "the photo stays");
+  const id = first.user.id;
+  assert.equal((await (await b.call(`/api/people/${id}`)).json()).person.cover, first.user.cover);
+
+  const second = (await (await b.call("/api/me/cover", { method: "PUT", body: coverForm(PNG) })).json()).user.cover;
+  await Promise.all(waits);
+  assert.equal((await b.call(first.user.cover)).status, 404, "the old cover is gone");
+  assert.equal((await b.call(photo)).status, 200, "the photo is untouched");
+
+  const removed = await (await b.call("/api/me/cover", { method: "DELETE" })).json();
+  assert.equal(removed.user.cover, null);
+  assert.equal(removed.user.photo, photo);
+  await Promise.all(waits);
+  assert.equal((await b.call(second)).status, 404);
+  assert.equal((await (await b.call("/api/me")).json()).user.cover, null);
+});

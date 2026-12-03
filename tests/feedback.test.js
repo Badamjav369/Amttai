@@ -34,9 +34,9 @@ test("rating: needs an account, not your own recipe, 1–5, average and count fo
   assert.equal((await put(browser(env), "/api/recipes/no-such-one/rating", { stars: 3 })).status, 401);
   assert.equal((await put(sarnai, "/api/recipes/no-such-one/rating", { stars: 3 })).status, 404);
 
-  assert.deepEqual(await (await put(sarnai, path, { stars: 5 })).json(), { rating: 5, ratingCount: 1, myRating: 5 });
-  assert.deepEqual(await (await put(dorj, path, { stars: 2 })).json(), { rating: 3.5, ratingCount: 2, myRating: 2 });
-  assert.deepEqual(await (await put(dorj, path, { stars: 4 })).json(), { rating: 4.5, ratingCount: 2, myRating: 4 }); // rating again changes it
+  assert.deepEqual(await (await put(sarnai, path, { stars: 5 })).json(), { rating: 5, ratingCount: 1, myRating: 5, myReview: { stars: 5, comment: null, photo: null } });
+  assert.deepEqual(await (await put(dorj, path, { stars: 2 })).json(), { rating: 3.5, ratingCount: 2, myRating: 2, myReview: { stars: 2, comment: null, photo: null } });
+  assert.deepEqual(await (await put(dorj, path, { stars: 4 })).json(), { rating: 4.5, ratingCount: 2, myRating: 4, myReview: { stars: 4, comment: null, photo: null } }); // rating again changes it
 
   const seen = (await (await sarnai.call(`/api/recipes/${id}`)).json()).recipe;
   assert.equal(seen.myRating, 5);
@@ -44,8 +44,62 @@ test("rating: needs an account, not your own recipe, 1–5, average and count fo
   assert.equal(seen.ratingCount, 2);
   assert.equal((await (await browser(env).call(`/api/recipes/${id}`)).json()).recipe.myRating, null);
 
-  assert.deepEqual(await (await del(sarnai, path)).json(), { rating: 4, ratingCount: 1, myRating: null });
-  assert.deepEqual(await (await del(dorj, path)).json(), { rating: null, ratingCount: 0, myRating: null });
+  assert.deepEqual(await (await del(sarnai, path)).json(), { rating: 4, ratingCount: 1, myRating: null, myReview: null });
+  assert.deepEqual(await (await del(dorj, path)).json(), { rating: null, ratingCount: 0, myRating: null, myReview: null });
+});
+
+test("a review: words and a photo of the dish ride on the rating; shown on the recipe, newest first; the photo goes with it", async () => {
+  const { env, sarnai, dorj, id, bat } = await setup();
+  const path = `/api/recipes/${id}/rating`;
+  const review = (fields, photo) => {
+    const f = new FormData();
+    for (const [k, v] of Object.entries(fields)) f.set(k, v);
+    if (photo) f.set("photo", photo);
+    return f;
+  };
+  assert.equal((await put(sarnai, path, { stars: 5, comment: "x".repeat(501) })).status, 400);
+  assert.equal((await put(sarnai, path, { stars: 5, comment: 12 })).status, 400);
+  const fake = await sarnai.call(path, { method: "PUT", body: review({ stars: "5" }, new File(["<svg/>"], "a.png", { type: "image/png" })) });
+  assert.equal(fake.status, 415);
+  assert.deepEqual((await fake.json()).error.fields, { photo: "photo_type" });
+
+  const first = await (await sarnai.call(path, { method: "PUT", body: review({ stars: "5", comment: "  Маш амттай болсон!  " }, new File([WEBP], "dish.webp", { type: "image/webp" })) })).json();
+  assert.equal(first.myReview.comment, "Маш амттай болсон!");
+  assert.match(first.myReview.photo, /^\/api\/media\//);
+  assert.equal((await sarnai.call(first.myReview.photo)).status, 200);
+  await put(dorj, path, { stars: 3, comment: "Давс их байна" });
+  await put(bat, path, { stars: 1 }).catch(() => {}); // the owner cannot
+
+  const seen = (await (await browser(env).call(`/api/recipes/${id}`)).json()).recipe;
+  assert.deepEqual(seen.reviews.map((r) => [r.name, r.stars, r.comment]), [["Дорж", 3, "Давс их байна"], ["Сарнай", 5, "Маш амттай болсон!"]]);
+  assert.equal(seen.reviews[1].photo, first.myReview.photo);
+  assert.equal(seen.myReview, null);
+  assert.deepEqual((await (await sarnai.call(`/api/recipes/${id}`)).json()).recipe.myReview, first.myReview);
+
+  // stars only: the words and the photo stay; removePhoto takes the photo away (and its file)
+  const again = await (await put(sarnai, path, { stars: 4 })).json();
+  assert.deepEqual(again.myReview, { ...first.myReview, stars: 4 });
+  const noPhoto = await (await sarnai.call(path, { method: "PUT", body: review({ stars: "4", removePhoto: "1" }) })).json();
+  assert.equal(noPhoto.myReview.photo, null);
+  await Promise.all(waits);
+  assert.equal((await sarnai.call(first.myReview.photo)).status, 404);
+
+  // taking the review back takes its photo too
+  const second = await (await sarnai.call(path, { method: "PUT", body: review({ stars: "4" }, new File([WEBP], "d.webp", { type: "image/webp" })) })).json();
+  await del(sarnai, path);
+  await Promise.all(waits);
+  assert.equal((await sarnai.call(second.myReview.photo)).status, 404);
+  const after = (await (await browser(env).call(`/api/recipes/${id}`)).json()).recipe;
+  assert.deepEqual(after.reviews.map((r) => r.name), ["Дорж"]);
+});
+
+test("the list says how each recipe's author stands (their best achievement)", async () => {
+  const { env, bat, sarnai } = await setup();
+  await sarnai.call(`/api/follow/${(await (await bat.call("/api/me")).json()).user.id}`, { method: "PUT" });
+  const { recipes } = await (await browser(env).call("/api/recipes")).json();
+  const mine = recipes.find((r) => r.author === "Бат");
+  assert.equal(mine.authorRank, 0); // one recipe and one follower: Lv 1, no rank yet
+  assert.ok(recipes.every((r) => r.authorRank == null || (Number.isInteger(r.authorRank) && r.authorRank >= 0 && r.authorRank <= 5)));
 });
 
 test("changing your own recipe: only yours, ratings stay, photo kept / replaced / removed", async () => {

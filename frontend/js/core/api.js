@@ -5,12 +5,13 @@
 import { lang } from "./i18n.js";
 
 export class ApiError extends Error {
-  constructor(code, { status = 0, message = code, fields = null } = {}) {
+  constructor(code, { status = 0, message = code, fields = null, reason = null } = {}) {
     super(message);
     this.name = "ApiError";
     this.code = code;
     this.status = status;
     this.fields = fields;
+    this.reason = reason; // more about why (e.g. a paid place: "photo", "ratings", "rating")
   }
 }
 
@@ -32,7 +33,7 @@ export async function requestJSON(path, { signal, timeout = 12000, ...init } = {
   }
   if (!res.ok) {
     const e = body?.error ?? {};
-    throw new ApiError(e.code || "http", { status: res.status, message: e.message, fields: e.fields ?? null });
+    throw new ApiError(e.code || "http", { status: res.status, message: e.message, fields: e.fields ?? null, reason: e.reason ?? null });
   }
   return body;
 }
@@ -108,12 +109,18 @@ export async function updateRecipe(id, data, photo, { removePhoto = false, signa
   return body;
 }
 
-// stars (1–5) for someone else's recipe, and taking them back: each answers { rating, ratingCount, myRating }
-export async function rateRecipe(id, stars) {
-  const body = await requestJSON(`/api/recipes/${encodeURIComponent(id)}/rating`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ stars }) });
+// a review: stars, a few words and a photo of the dish you made (a File), or removePhoto to take yours away
+export async function reviewRecipe(id, { stars, comment = "", photo = null, removePhoto = false }) {
+  const form = new FormData();
+  form.set("stars", String(stars));
+  form.set("comment", comment);
+  if (photo) form.set("photo", photo);
+  if (removePhoto) form.set("removePhoto", "1");
+  const body = await requestJSON(`/api/recipes/${encodeURIComponent(id)}/rating`, { method: "PUT", body: form, timeout: 60000 });
   forget();
   return body;
 }
+// taking your stars back; both answer { rating, ratingCount, myRating }
 export async function unrateRecipe(id) {
   const body = await requestJSON(`/api/recipes/${encodeURIComponent(id)}/rating`, { method: "DELETE" });
   forget();
@@ -122,7 +129,8 @@ export async function unrateRecipe(id) {
 // reason: spam | offensive | wrong | copied | other
 export const reportRecipe = (id, reason, note) => post(`/api/recipes/${encodeURIComponent(id)}/report`, { reason, note });
 
-// paid places: ask for VIP or Онцлох for your recipe → { order, testPay }; then pay (test mode) → { order }
+// paid places: ask for VIP or Онцлох for your recipe → { order, pay: "qpay" | "test", invoice? }; then payOrder:
+// test mode pays, QPay is asked whether it is paid → { order } (status pending | paid)
 export const orderPlace = (id, plan) => post(`/api/recipes/${encodeURIComponent(id)}/order`, { plan });
 export async function payOrder(orderId) {
   const body = await post(`/api/orders/${encodeURIComponent(orderId)}/pay`);
@@ -132,6 +140,8 @@ export async function payOrder(orderId) {
 
 // people (backend/people.js): a public page { person, recipes }, following, the people you follow
 export const getPerson = (id) => requestJSON(`/api/people/${encodeURIComponent(id)}`);
+// the best cooks (the home page): [{ id, name, photo, lv, best: { id, level } | null, recipeCount, followerCount }]
+export const getCooks = async () => (await requestJSON("/api/cooks")).cooks;
 export const followPerson = (id) => requestJSON(`/api/follow/${encodeURIComponent(id)}`, { method: "PUT" });
 export const unfollowPerson = (id) => requestJSON(`/api/follow/${encodeURIComponent(id)}`, { method: "DELETE" });
 export const getFollowing = async () => (await requestJSON("/api/following")).people;
@@ -171,3 +181,10 @@ export function setPhoto(file) {
 // the account goes for good: { current } (the password) or { email } for an account that has none
 export const deleteAccount = (proof) => requestJSON("/api/me", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify(proof) });
 export const removePhoto = () => requestJSON("/api/me/photo", { method: "DELETE" });
+// the cover picture at the top of your profile: same rules as the photo
+export function setCover(file) {
+  const form = new FormData();
+  form.set("cover", file);
+  return requestJSON("/api/me/cover", { method: "PUT", body: form, timeout: 60000 });
+}
+export const removeCover = () => requestJSON("/api/me/cover", { method: "DELETE" });

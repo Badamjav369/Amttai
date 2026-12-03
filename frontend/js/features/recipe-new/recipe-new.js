@@ -6,16 +6,17 @@
 //   · on send, the same rules as the server (core/recipe-rules.js) mark every field that needs fixing, with a
 //     list at the top that links to each; after that first try the marks update as you fix them
 //   · while sending, the button is busy and cannot be pressed twice; server answers are shown the same way
-import { t } from "../../core/i18n.js";
+import { t, tr } from "../../core/i18n.js";
 import { html } from "../../core/html.js";
 import { validateRecipe, checkPhoto, LIMITS, PHOTO_TYPES } from "../../core/recipe-rules.js";
 import { toneOf } from "../../data/categories.js";
 import { createRecipe, updateRecipe, getRecipes } from "../../core/api.js";
-import { unlockedBy } from "../../core/achievements.js";
+import { unlockedBy, achievementsOf, remember } from "../../core/achievements.js";
 import { account, mine } from "../../core/me.js";
 import { icon } from "../../components/icons.js";
 import { recipeCard } from "../../components/recipe-card.js";
 import { toast } from "../../components/toast.js";
+import { celebrate } from "../../components/achievement-win.js";
 import { navigate } from "../../core/router.js";
 import { signIn } from "../../components/sign-in.js";
 import { confirmDialog } from "../../components/dialog.js";
@@ -205,14 +206,15 @@ export function init({ signal, data }) {
     }
   };
   if (edit) {
+    // in the language on screen (the other side is a translation; saving translates again — backend/translate.js)
     fill({
-      title: edit.title.mn,
+      title: tr(edit.title),
       minutes: edit.minutes,
       servings: edit.servings,
       kcal: edit.kcal ?? "",
       cats: edit.cats,
-      ingredients: edit.ingredients.map((i) => ({ amount: i.amount ?? "", unit: i.unit ?? "", name: i.name.mn })),
-      steps: edit.steps.map((s) => s.mn),
+      ingredients: edit.ingredients.map((i) => ({ amount: i.amount ?? "", unit: i.unit ?? "", name: tr(i.name) })),
+      steps: edit.steps.map(tr),
     });
   } else {
     try {
@@ -341,11 +343,13 @@ export function init({ signal, data }) {
       const known = await getRecipes().then((all) => all.filter((r) => mine.has(r.id)), () => null); // what you had before this one
       const { recipe } = await createRecipe(data, photo);
       mine.add(recipe.id);
-      const [won] = known ? unlockedBy(known, recipe) : [];
+      const won = known ? unlockedBy(known, recipe).length > 0 : false;
       dropDraft();
       const chosen = place();
       await navigate(`/recipe/${recipe.id}`);
-      toast(won ? t("ach.won").replace("{name}", t(`ach.${won.id}`)) : t("new.done"), { icon: won ? won.icon : "check" });
+      if (known) remember(account.user.id, achievementsOf({ recipes: [...known, recipe] }));
+      if (won) await celebrate(unlockedBy(known, recipe));
+      else toast(t("new.done"), { icon: "check" });
       if (chosen && (await (await import("../../components/promo-dialog.js")).openPromoDialog(recipe.id, chosen))) await navigate(`/recipe/${recipe.id}`, { replace: true });
     } catch (err) {
       setBusy(false);

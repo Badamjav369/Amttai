@@ -1,21 +1,23 @@
-// Page: a person's public page (/people/<id>): their photo and name, how many recipes and followers they have, a
-// Follow button (not on your own page), and the recipes they added. Behavior: features/person/person.js.
+// Page: a person's public page (/people/<id>): the top (components/profile-hero.js: photo, name, title, level, how
+// many recipes and followers, a Follow button, not on your own page), their achievements, the recipes they added.
+// Behavior: features/person/person.js.
 import { SITE } from "../core/site.js";
 import { t } from "../core/i18n.js";
 import { html } from "../core/html.js";
 import { getPerson } from "../core/api.js";
-import { account, following } from "../core/me.js";
+import { account } from "../core/me.js";
 import { icon } from "../components/icons.js";
-import { avatarContent } from "../components/avatar.js";
 import { section } from "../components/section-head.js";
-import { medals } from "../components/achievements.js";
+import { achievementsSection } from "../components/achievements.js";
 import { achievementsOf } from "../core/achievements.js";
+import { profileHero, profileTop, tally } from "../components/profile-hero.js";
+import { followButton } from "../components/follow-button.js";
 import { recipeGrid } from "../components/recipe-card.js";
 
 export async function view({ id }) {
   const { person, recipes } = await getPerson(id);
   const own = account.user?.id === person.id;
-  const on = following.has(person.id);
+  const achievements = achievementsOf({ recipes, followers: person.followerCount });
 
   return {
     title: `${person.name} — ${SITE.name}`,
@@ -28,20 +30,19 @@ export async function view({ id }) {
     <h1 class="page-head__title">${t("nav.profile")}</h1>
   </div>
 
-  <section class="panel profile-card" data-tone="lavender" aria-labelledby="who-title">
-    <span class="profile-card__avatar" aria-hidden="true">${avatarContent(person)}</span>
-    <div class="profile-card__name">
-      <h2 class="profile-card__title" id="who-title">${person.name}</h2>
-      ${medals(achievementsOf({ recipes, followers: person.followerCount }))}
-      ${own
-        ? html`<div class="profile-card__actions"><a class="btn btn--soft btn--small" href="/profile">${icon("edit")}${t("profile.edit")}</a></div>`
-        : html`<div class="profile-card__actions"><button class="btn btn--small ${on ? "btn--soft" : "btn--accent"}" type="button" data-follow aria-pressed="${on}">${icon("users")}<span data-follow-label>${t(on ? "person.following" : "person.follow")}</span></button></div>`}
-    </div>
-    <div class="stats">
-      <div class="stat"><span class="stat__label">${t("profile.added")}</span><span class="stat__value">${person.recipeCount}</span></div>
-      <div class="stat"><span class="stat__label">${t("person.followers")}</span><span class="stat__value" data-followers>${person.followerCount}</span></div>
-    </div>
-  </section>
+  ${profileTop(profileHero({
+    person,
+    recipes,
+    achievements,
+    name: html`<h2 class="player__name" id="who-title">${person.name}</h2>`,
+    actions: own
+      ? html`<div class="player__actions"><a class="btn btn--soft btn--small" href="/profile">${icon("edit")}${t("profile.edit")}</a></div>`
+      : html`<div class="player__actions">${followButton(person.id)}</div>`,
+    tallies: [
+      tally({ icon: "book", tone: "peach", n: person.recipeCount, label: t("profile.added") }),
+      tally({ icon: "users", tone: "sky", n: person.followerCount, label: t("person.followers"), attr: "data-followers" }),
+    ],
+  }), achievementsSection(achievements))}
 
   ${recipes.length
     ? section({ id: "recipes", title: t("profile.added") }, recipeGrid(recipes))

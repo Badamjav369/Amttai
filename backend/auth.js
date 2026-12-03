@@ -89,14 +89,14 @@ export async function startSession(request, env, userId) {
 export async function currentUser(request, env) {
   const token = cookieOf(request);
   if (!token) return null;
-  return env.DB.prepare("SELECT u.id, u.name, u.email, u.photo, u.email_verified_at, u.password_hash IS NOT NULL AS has_password FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > ?")
+  return env.DB.prepare("SELECT u.id, u.name, u.email, u.photo, u.cover, u.email_verified_at, u.password_hash IS NOT NULL AS has_password FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id = ? AND s.expires_at > ?")
     .bind(await sha256(token), new Date().toISOString())
     .first();
 }
 
 // what the browser needs to know about the person: who, what they saved, what they added
 // (a person as the browser sees them: never the password hash or the R2 key)
-const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, photo: u.photo || null, hasPassword: Boolean(u.has_password), verified: Boolean(u.email_verified_at) });
+const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, photo: u.photo || null, cover: u.cover || null, hasPassword: Boolean(u.has_password), verified: Boolean(u.email_verified_at) });
 export async function me(env, user) {
   const base = { googleClientId: env.GOOGLE_CLIENT_ID || null };
   if (!user) return { user: null, saved: [], mine: [], following: [], ...base };
@@ -108,7 +108,7 @@ export async function me(env, user) {
   return { user: publicUser(user), saved: saved.results.map((r) => r.recipe_id), mine: mine.results.map((r) => r.id), following: following.results.map((r) => r.followee_id), ...base };
 }
 export const signedIn = async (request, env, userId, status = 200) =>
-  json(await me(env, await env.DB.prepare("SELECT id, name, email, photo, email_verified_at, password_hash IS NOT NULL AS has_password FROM users WHERE id = ?").bind(userId).first()), status, {
+  json(await me(env, await env.DB.prepare("SELECT id, name, email, photo, cover, email_verified_at, password_hash IS NOT NULL AS has_password FROM users WHERE id = ?").bind(userId).first()), status, {
     "set-cookie": await startSession(request, env, userId),
   });
 

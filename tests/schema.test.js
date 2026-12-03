@@ -3,6 +3,7 @@ import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { openD1 } from "../scripts/local-bindings.mjs";
 import { seed } from "../scripts/seed.mjs";
+import { fileURLToPath } from "node:url"; // a real path on Windows too (URL.pathname is "/D:/…%20…")
 
 let db;
 let made;
@@ -11,7 +12,7 @@ const run = (sql, ...p) => db.prepare(sql).bind(...p).run();
 const count = async (table, where = "1", ...p) => (await one(`SELECT count(*) AS n FROM ${table} WHERE ${where}`, ...p)).n;
 
 beforeEach(async () => {
-  db = openD1(":memory:", new URL("../db/migrations", import.meta.url).pathname);
+  db = openD1(":memory:", fileURLToPath(new URL("../db/migrations", import.meta.url)));
   made = await seed({ DB: db });
   await run("INSERT INTO users (id, name, email) VALUES ('u1', 'Бат', 'bat@example.com'), ('u2', 'Сарнай', 'sarnai@example.com')");
 });

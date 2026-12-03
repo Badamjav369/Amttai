@@ -9,8 +9,13 @@ import { icon } from "./icons.js";
 import { logo } from "./logo.js";
 import { signIn } from "./sign-in.js";
 
+// the name with its "tt" in the warm gradient: am·tt·ai
+const wordmark = (name) => {
+  const at = name.indexOf("tt");
+  return at < 0 ? name : html`${name.slice(0, at)}<em>tt</em>${name.slice(at + 2)}`;
+};
 export const brand = () =>
-  html`<a class="brand" href="/" aria-label="${SITE.name}"><span class="brand__mark">${logo()}</span><span class="brand__name">${SITE.name}</span></a>`;
+  html`<a class="brand" href="/" aria-label="${SITE.name}"><span class="brand__mark">${logo()}</span><span class="brand__name">${wordmark(SITE.name)}</span></a>`;
 
 export const siteHeader = () => html`
 <header class="topbar">

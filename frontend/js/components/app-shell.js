@@ -1,4 +1,4 @@
-// The frame around every page: side rail (with the profile at its foot) · top bar · the page · footer.
+// The frame around every page: side rail (with the profile at its foot) · top bar · the page.
 // initAppShell starts what every page shares (once, when the app opens): the top bar's buttons, save hearts,
 // cards on touch screens and who is signed in. Only <main> is swapped after that (core/router.js).
 import { t } from "../core/i18n.js";
@@ -6,7 +6,6 @@ import { html } from "../core/html.js";
 import { ART_SPRITE } from "./art.js";
 import { sideNav, showSavedLink } from "./side-nav.js";
 import { siteHeader, initSiteHeader } from "./site-header.js";
-import { siteFooter } from "./site-footer.js";
 import { initSaves, initRecipeCards } from "./recipe-card.js";
 import { account, onMeChange } from "../core/me.js";
 import { signIn } from "./sign-in.js";
@@ -19,7 +18,6 @@ export const appShell = (page, path = location.pathname) => html`${ART_SPRITE}
   <div class="shell__main"><div class="shell__inner">
     ${siteHeader()}
     <main id="main" tabindex="-1">${page}</main>
-    ${siteFooter()}
   </div></div>
 </div>`;
 
