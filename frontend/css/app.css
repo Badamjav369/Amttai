@@ -214,14 +214,22 @@
   @keyframes pick-land { from { transform: scale(0.94); } }
   /* the best cooks: place (gold, silver, bronze for the first three), photo in their frame, name, title, level, Follow */
   .cooks__list { display: grid; gap: 0.2rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
-  .cook { --medal: 2.6rem; display: grid; grid-template-columns: 1.4rem 2.6rem minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding: 0.35rem 0.4rem; border-radius: var(--radius-2); }
+  .cook { --medal: 2.6rem; display: grid; grid-template-columns: 1.9rem 2.6rem minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; padding: 0.35rem 0.4rem; border-radius: var(--radius-2); }
   .cook:hover { background: var(--surface-sand); }
-  .cook__place { display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--surface-sand); color: var(--text-muted-color); font-size: 0.75rem; font-weight: 850; }
-  .cook__place[data-place="1"] { background: linear-gradient(135deg, #fff1bf, #f6c445 50%, #c88a12); color: #4a2a00; }
-  .cook__place[data-place="2"] { background: linear-gradient(135deg, #fff, #c9d1dc 50%, #8d98aa); color: #2d3440; }
-  .cook__place[data-place="3"] { background: linear-gradient(135deg, #ffd9b8, #d99a5e 50%, #8f5a2d); color: #fff; }
-  .cooks__list:has(.halo[data-rank="5"]) .cook { grid-template-columns: 1.4rem 4.5rem minmax(0, 1fr) auto; } /* room for the night sky */
-  .cooks__list:has(.halo[data-rank="5"]) .cook:has(.halo[data-rank="5"]) { margin-block: 0.7rem; }
+  .cook__place { display: grid; place-items: center; justify-self: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--surface-sand); color: var(--text-muted-color); font-size: 0.75rem; font-weight: 850; }
+  /* the first three places: a trophy of their metal with the number in its cup, a light running across it */
+  :root { --trophy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cpath d='M9 3H31V13C31 21 26.5 26 20 26C13.5 26 9 21 9 13Z'/%3E%3Cpath d='M9 6H5.5C3.3 6 2 7.6 2 10C2 15 5.5 18.6 10.3 19.3L11 16.6C7.6 16 5 13.4 5 10.3C5 9.4 5.5 9 6.3 9H9Z'/%3E%3Cpath d='M31 6H34.5C36.7 6 38 7.6 38 10C38 15 34.5 18.6 29.7 19.3L29 16.6C32.4 16 35 13.4 35 10.3C35 9.4 34.5 9 33.7 9H31Z'/%3E%3Cpath d='M17.5 25.5H22.5L21.6 32H18.4Z'/%3E%3Cpath d='M13 32H27L28 35H12Z'/%3E%3Cpath d='M9 35H31V41H9Z'/%3E%3C/svg%3E"); }
+  .cook__place--cup { --d: 2rem; position: relative; width: 1.9rem; height: 2.1rem; border-radius: 0; background: none; animation: award-bob 2s ease-in-out infinite alternate; }
+  .cook__cup { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.9) 50%, transparent 60%) 200% 0 / 250% 100% no-repeat, linear-gradient(160deg, var(--pm3), var(--pm2) 45%, var(--pm1)); -webkit-mask: var(--trophy) center / 100% 100% no-repeat; mask: var(--trophy) center / 100% 100% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3)); animation: cup-shine 3.6s ease-in-out infinite; }
+  .cook__place--cup b { position: relative; margin-top: -0.75rem; color: var(--pm1); font-size: 0.72rem; font-weight: 900; text-shadow: 0 1px 0 rgb(255 255 255 / 0.65); }
+  .cook__place--cup[data-place="1"] { --pm1: #7a4a00; --pm2: #f2b41c; --pm3: #fff3b8; width: 2.05rem; height: 2.25rem; filter: drop-shadow(0 0 6px rgb(255 190 30 / 0.75)); }
+  .cook__place--cup[data-place="2"] { --pm1: #4f5b6e; --pm2: #c3cdda; --pm3: #ffffff; animation-delay: -0.6s; }
+  .cook__place--cup[data-place="3"] { --pm1: #6b3510; --pm2: #cd8448; --pm3: #ffd9b5; animation-delay: -1.2s; }
+  @keyframes cup-shine { 0%, 35% { background-position: 200% 0, 0 0; } 100% { background-position: -100% 0, 0 0; } }
+  /* the frames reach past the photo (night sky, podium): a wider column, more room between rows */
+  .cooks__list:is(:has(.halo[data-rank="5"]), :has(.podium)) .cook { grid-template-columns: 1.9rem 4.5rem minmax(0, 1fr) auto; }
+  .cooks__list:has(.halo[data-rank="5"]) .cook:has(.halo[data-rank="5"]), .cook:has(.podium) { margin-block: 0.7rem; }
+  .cook:has(.podium) { margin-block: 1rem; } /* room for the seal, the crest */
   .cook__face { display: flex; justify-content: center; margin-bottom: calc(var(--medal) * 0.1); }
   /* the first three names in the metal of their place */
   .cook[data-place="1"] .cook__name, .cook[data-place="2"] .cook__name, .cook[data-place="3"] .cook__name { background: var(--place-metal) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: place-shine 5s linear infinite; }
@@ -230,24 +238,6 @@
   .cook[data-place="3"] { --place-metal: linear-gradient(100deg, #7f4318, #c47a3c 25%, #f2bf8c 40%, #c47a3c 55%, #7f4318 75%, #c47a3c); }
   [data-theme="dark"] .cook[data-place="2"] { --place-metal: linear-gradient(100deg, #9aa6b8, #d6dee9 25%, #ffffff 40%, #d6dee9 55%, #9aa6b8 75%, #d6dee9); }
   @keyframes place-shine { to { background-position: -220% 0; } }
-  /* the first three rows wear their place's metal, so three people of the same rank still look different: a border of
-     that metal turning round the row, a light sweeping across it, a glow — gold the most (a wider border, a stronger
-     glow, two stars twinkling on its corners), then silver, then bronze */
-  .cook[data-place="1"] { --pm1: #a8700a; --pm2: #ffe27a; --pm3: #fff6d0; --pmglow: rgb(255 196 40 / 0.55); --pmw: 2.5px; --pmspin: 3.5s; }
-  .cook[data-place="2"] { --pm1: #6d7889; --pm2: #c9d3e0; --pm3: #ffffff; --pmglow: rgb(190 205 225 / 0.45); --pmw: 2px; --pmspin: 5s; }
-  .cook[data-place="3"] { --pm1: #7f4318; --pm2: #d99a5e; --pm3: #ffe0c2; --pmglow: rgb(217 140 80 / 0.4); --pmw: 1.5px; --pmspin: 6.5s; }
-  :is(.cook[data-place="1"], .cook[data-place="2"], .cook[data-place="3"]) { position: relative; isolation: isolate; margin-block: 0.15rem; padding: 0.45rem 0.5rem; border-radius: var(--radius-3); background: linear-gradient(110deg, color-mix(in srgb, var(--pm2) 14%, transparent), transparent 70%); box-shadow: 0 0 18px -6px var(--pmglow); }
-  :is(.cook[data-place="1"], .cook[data-place="2"], .cook[data-place="3"])::before { content: ""; position: absolute; inset: 0; z-index: -1; padding: var(--pmw); border-radius: inherit; background: conic-gradient(from var(--pm-spin), var(--pm1), var(--pm2) 18%, var(--pm3) 25%, var(--pm2) 32%, var(--pm1) 50%, var(--pm2) 68%, var(--pm3) 75%, var(--pm2) 82%, var(--pm1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: pm-spin var(--pmspin) linear infinite; pointer-events: none; }
-  :is(.cook[data-place="1"], .cook[data-place="2"], .cook[data-place="3"])::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--pm3) 35%, transparent) 50%, transparent 65%) 200% 0 / 250% 100% no-repeat; animation: pm-sweep 4.5s ease-in-out infinite; pointer-events: none; }
-  .cook[data-place="1"] { animation: pm-glow 2.4s ease-in-out infinite alternate; }
-  .cook__spark { position: absolute; z-index: 2; width: 0.8rem; aspect-ratio: 1; background: #fff7d1; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 3px #ffc93c); pointer-events: none; animation: rank-twinkle 2.4s ease-in-out infinite backwards; }
-  .cook__spark:first-of-type { top: -0.35rem; right: 1.2rem; }
-  .cook__spark + .cook__spark { bottom: -0.3rem; left: 0.6rem; width: 0.6rem; animation-delay: 1.2s; }
-  @property --pm-spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-  @keyframes pm-spin { to { --pm-spin: 360deg; } }
-  @keyframes pm-sweep { 0%, 30% { background-position: 200% 0; } 100% { background-position: -100% 0; } }
-  @keyframes pm-glow { from { box-shadow: 0 0 14px -6px var(--pmglow); } to { box-shadow: 0 0 24px -4px var(--pmglow), 0 0 0 1px color-mix(in srgb, var(--pm2) 30%, transparent); } }
-  @media (prefers-reduced-motion: reduce) { .cook[data-place], .cook[data-place]::before, .cook[data-place]::after, .cook__spark { animation: none !important; } }
   .cook__text { display: grid; gap: 0.15rem; min-width: 0; }
   .cook__name { overflow: hidden; color: var(--text-title-color); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
   a.cook__name:hover { text-decoration: underline; }
@@ -421,6 +411,7 @@
   /* the ring of fire and the night sky reach past the photo: room for them so the card's edge never cuts them */
   .recipe-card .halo--badge[data-rank="4"] { --edge: calc(var(--d) * 0.34); }
   .recipe-card .halo--badge[data-rank="5"] { --edge: calc(var(--d) * 0.52); }
+  .recipe-card .halo--badge.podium { --edge: calc(var(--d) * 0.36); }
   .recipe-card[data-rank] .recipe-card__sheet { border-top: 3px solid transparent; border-image: linear-gradient(90deg, transparent, var(--rk2) 22%, var(--rk1) 50%, var(--rk2) 78%, transparent) 1; }
   .recipe-card[data-rank="5"] .recipe-card__sheet { border-top-width: 4px; border-image: linear-gradient(90deg, transparent, #34e7ff 18%, #8b5cff 40%, #ff3df2 62%, #ffd84a 82%, transparent) 1; }
   .recipe-card[data-rank="4"]:not(.recipe-card--paid), .recipe-card[data-rank="5"]:not(.recipe-card--paid) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--rk2) 40%, transparent), var(--surface-shadow); }
@@ -556,7 +547,7 @@
     .recipe-card__actions { left: 0.7rem; right: 0.7rem; bottom: 0.65rem; }
     .recipe-card__actions .icon-btn { width: 2rem; height: 2rem; }
     .recipe-card .halo--badge { --d: 2rem; }
-    .recipe-card .halo--badge:not([data-rank="4"], [data-rank="5"]) { --edge: 0.55rem; }
+    .recipe-card .halo--badge:not([data-rank="4"], [data-rank="5"], .podium) { --edge: 0.55rem; }
     .recipe-card__promo { left: 0.65rem; bottom: 0.7rem; padding: 0.24rem 0.6rem 0.24rem 0.45rem; font-size: 0.64rem; letter-spacing: 0.05em; }
   }
 }
@@ -588,6 +579,7 @@
   .friend__strip::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, var(--surface-solid)); }
   .friend__body { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; padding: 0.2rem 1rem 0; }
   .friend__face { --medal: 4.6rem; display: block; margin: -2.7rem 0 calc(var(--medal) * 0.1); }
+  .friend:has(.podium) .friend__face { margin: -2.7rem calc(var(--medal) * 0.36 - 0.7rem) calc(var(--medal) * 0.3) calc(var(--medal) * 0.36 - 1rem); }
   .friend[data-rank="5"] .friend__face { margin: -2.7rem calc(var(--medal) * 0.5 - 0.7rem) calc(var(--medal) * 0.42) calc(var(--medal) * 0.5 - 1rem); } /* room for the night sky */
   .friend__text { display: grid; gap: 0.25rem; min-width: 0; padding-bottom: 0.15rem; }
   .friend__name { overflow: hidden; color: var(--text-title-color); font-size: 1.08rem; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
@@ -660,7 +652,7 @@
   .byline .player__rank { font-size: 0.85rem; }
   .recipe-hero__author { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem 1rem; width: 100%; padding: 0.7rem 1rem 0.7rem 1.5rem; border-radius: var(--radius-3); background: color-mix(in srgb, var(--surface-solid) 72%, transparent); border: 1px solid var(--surface-border); }
   .recipe-hero__author .byline { margin: 0; }
-  .recipe-hero__author:has(.byline[data-rank="5"]) { row-gap: 1.4rem; } /* a narrow screen: Follow under the night sky, not in it */
+  .recipe-hero__author:has(.byline[data-rank="5"], .podium) { row-gap: 1.4rem; } /* a narrow screen: Follow under the night sky, not in it */
   .byline__extra { font-size: 0.82rem; }
   /* the facts: one strip of four, thin lines between them */
   /* the facts: four tiles, each washed with its icon's colour — icon on the left, the value big, its name under it */
@@ -1091,6 +1083,44 @@
   @keyframes stars-blink { from { opacity: 0.25; } to { opacity: 1; } }
   .halo[data-rank="5"] .halo__face { box-shadow: 0 0 0 calc(var(--d) * 0.012) #ffd84a, 0 0 0 calc(var(--d) * 0.024) #1c0b4a, 0 0 calc(var(--d) * 0.14) var(--rkglow); }
   .halo[data-rank="5"] { animation: rank-float 3s ease-in-out infinite alternate; }
+  /* The champion's seal (components/rank.js, core/podium.js): the site's top 3 cooks, above every rank. A starburst
+     seal of their place's metal turning behind them (a second one turning the other way, a holographic shimmer over
+     both), a thick beveled metal ring with a light chasing round and a rainbow sheen, a hexagon crest on top with the
+     place's number, shock waves going out, glitter. The first floats. */
+  .podium[data-place="1"] { --pm1: #7a4a00; --pm2: #f2b41c; --pm3: #fff3b8; --pmglow: rgb(255 190 30 / 0.85); }
+  .podium[data-place="2"] { --pm1: #4f5b6e; --pm2: #c3cdda; --pm3: #ffffff; --pmglow: rgb(190 215 255 / 0.8); }
+  .podium[data-place="3"] { --pm1: #6b3510; --pm2: #cd8448; --pm3: #ffd9b5; --pmglow: rgb(235 145 70 / 0.75); }
+  .podium { --rk1: var(--pm3); --rk2: var(--pm2); --rk3: var(--pm1); --rkglow: var(--pmglow); --rkspark: var(--pm3); }
+  .podium[data-place="1"] { animation: rank-float 3s ease-in-out infinite alternate; }
+  .podium__glow { inset: -45%; z-index: -6; border-radius: 50%; background: radial-gradient(closest-side, var(--pmglow), transparent); animation: halo-pulse 1.8s ease-in-out infinite alternate; }
+  .podium__wave { inset: -8%; z-index: -5; border-radius: 50%; border: calc(var(--d) * 0.025) solid var(--pm3); box-shadow: 0 0 calc(var(--d) * 0.08) var(--pm2), inset 0 0 calc(var(--d) * 0.06) var(--pm2); opacity: 0; animation: halo-ripple 2.4s ease-out infinite; }
+  .podium__wave--2 { animation-delay: 1.2s; }
+  /* each point beveled: its left half lit, its right half in shade (--seg: the angle of one point) */
+  .podium[data-place="1"] { --seg: 15deg; } .podium[data-place="2"] { --seg: 22.5deg; } .podium[data-place="3"] { --seg: 30deg; }
+  .podium__seal { inset: -27%; z-index: -3; background: radial-gradient(circle, rgb(255 255 255 / 0.35), transparent 45%, rgb(0 0 0 / 0.25) 100%), repeating-conic-gradient(from calc(var(--seg) / -2), color-mix(in srgb, var(--pm2), var(--pm3) 45%) 0 calc(var(--seg) / 2), color-mix(in srgb, var(--pm2), var(--pm1) 50%) calc(var(--seg) / 2) var(--seg)); animation: halo-turn 26s linear infinite; }
+  .podium__seal--back { inset: -19%; z-index: -2; rotate: calc(var(--seg) / 2); background: radial-gradient(circle, rgb(255 255 255 / 0.3), transparent 50%, rgb(0 0 0 / 0.2) 100%), repeating-conic-gradient(from calc(var(--seg) / -2), var(--pm3) 0 calc(var(--seg) / 2), var(--pm2) calc(var(--seg) / 2) var(--seg)); animation: halo-turn 18s linear infinite reverse; }
+  .podium[data-place="1"] .podium__seal { inset: -32%; }
+  .podium__seal::after { content: ""; position: absolute; inset: 0; background: conic-gradient(from var(--pm-spin), #ff5fa2, #ffd23f, #7be07a, #4fd1ff, #b38bff, #ff5fa2); mix-blend-mode: overlay; opacity: 0.55; animation: pm-spin 3s linear infinite; }
+  .podium__ring { inset: -2%; border-radius: 50%; background: conic-gradient(var(--pm1), var(--pm2) 15%, var(--pm3) 22%, var(--pm2) 30%, var(--pm1) 50%, var(--pm2) 65%, var(--pm3) 72%, var(--pm2) 80%, var(--pm1)); -webkit-mask: radial-gradient(closest-side, transparent 78%, #000 79.5%); mask: radial-gradient(closest-side, transparent 78%, #000 79.5%); box-shadow: inset 0 0 0 calc(var(--d) * 0.012) var(--pm1); }
+  .podium__ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from var(--pm-spin), #ff5fa2, #ffd23f, #7be07a, #4fd1ff, #b38bff, #ff5fa2); mix-blend-mode: overlay; opacity: 0.6; animation: pm-spin 4s linear infinite reverse; }
+  .podium__ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 72%, rgb(255 255 255 / 0.95) 86%, transparent 94%); animation: halo-turn 1.8s linear infinite; }
+  .podium .halo__face { inset: 11%; box-shadow: 0 0 0 calc(var(--d) * 0.02) var(--pm1), 0 0 calc(var(--d) * 0.12) var(--pmglow); }
+  .podium .halo__spark { z-index: 3; width: calc(var(--d) * 0.11); height: calc(var(--d) * 0.11); background: #fff; filter: drop-shadow(0 0 3px var(--pm2)); }
+  .podium__crest { left: 50%; top: 0; z-index: 5; width: calc(var(--d) * 0.42); aspect-ratio: 1; translate: -50% -48%; filter: drop-shadow(0 calc(var(--d) * 0.02) calc(var(--d) * 0.03) rgb(0 0 0 / 0.45)) drop-shadow(0 0 calc(var(--d) * 0.08) var(--pmglow)); animation: crest-bob 2.2s ease-in-out infinite alternate; }
+  .podium[data-place="1"] .podium__crest { width: calc(var(--d) * 0.5); }
+  .podium__crest b, .podium__crest span { position: absolute; display: grid; place-items: center; clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); }
+  .podium__crest b { inset: 0; background: var(--pm1); }
+  .podium__crest span { inset: 9%; background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.9) 50%, transparent 62%) 220% 0 / 250% 100% no-repeat, linear-gradient(var(--pm3), var(--pm2) 50%, var(--pm1)); color: var(--pm1); font-size: calc(var(--d) * 0.23); font-weight: 900; line-height: 1; text-shadow: 0 1px 0 rgb(255 255 255 / 0.7); animation: cup-shine 2.8s ease-in-out infinite; }
+  .podium[data-place="1"] .podium__crest span { font-size: calc(var(--d) * 0.28); }
+  @property --pm-spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  @keyframes pm-spin { to { --pm-spin: 360deg; } }
+  @keyframes crest-bob { to { translate: -50% -58%; } }
+  @media (prefers-reduced-motion: reduce) { .podium, .podium *, .podium *::before, .podium *::after { animation: none !important; } }
+  /* the podium needs room around it wherever it is drawn */
+  .byline:has(.podium) .byline__face { margin: 0 calc(var(--medal) * 0.42) calc(var(--medal) * 0.25) calc(var(--medal) * 0.38); }
+  .byline:has(.podium) { margin-top: 1.1rem; }
+  .player__me > .podium { margin-inline: calc(var(--d) * 0.36) calc(var(--d) * 0.32); margin-bottom: calc(var(--d) * 0.12); } /* room for the seal */
+
   /* beside a name (the author on a recipe): the same rank, whole — room around it so the night sky never reaches the name */
   .byline[data-rank="4"] .byline__face { margin-inline: 0.3rem 0.5rem; }
   .byline[data-rank="5"] .byline__face { margin-inline: calc(var(--medal) * 0.5) calc(var(--medal) * 0.55); }

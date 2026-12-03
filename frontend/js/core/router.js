@@ -8,6 +8,7 @@ import { appShell, initAppShell } from "../components/app-shell.js";
 import { markActive } from "../components/side-nav.js";
 import { getRecipes, getRecipe } from "./api.js";
 import { loadMe, onAccountChange } from "./me.js";
+import { loadPodium } from "./podium.js";
 
 const js = (name) => `/js/${name}.js`;
 
@@ -72,7 +73,8 @@ let ready = Promise.resolve();
 
 // the view's markup and data, and the feature module, ready to be drawn
 async function build(route) {
-  const [pageModule] = await Promise.all([import(js(`views/${route.view}`)), ready]);
+  // the top 3 cooks are known before any photo frame is drawn (core/podium.js; fetched again after a minute)
+  const [pageModule] = await Promise.all([import(js(`views/${route.view}`)), ready, loadPodium()]);
   let page;
   let feature = route.feature;
   try {

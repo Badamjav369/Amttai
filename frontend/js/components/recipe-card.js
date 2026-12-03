@@ -44,7 +44,7 @@ export const recipeCard = (r, { eyebrow = t(`filter.${r.cats[0]}`), mod = "", la
 <article class="recipe-card lift${mod}${r.promo ? ` recipe-card--paid recipe-card--${r.promo}` : ""}${r.photo ? " has-photo" : ""}" data-tone="${r.tone}" data-id="${r.id}"${r.authorRank >= SHOWN_RANK ? html` data-rank="${r.authorRank}"` : ""}${hidden ? html` hidden` : ""}>
   <div class="recipe-card__stage">
     <span class="recipe-card__time">${icon("clock")}${r.minutes} ${t("unit.min")}</span>
-    ${r.authorRank >= SHOWN_RANK ? rankBadge(r.authorRank, { name: r.author, photo: r.authorPhoto }) : ""}
+    ${r.authorRank >= SHOWN_RANK ? rankBadge(r.authorRank, { id: r.authorId, name: r.author, photo: r.authorPhoto }) : ""}
     ${picture(r, { lazy })}
     ${r.promo ? promoSeal(r.promo, "recipe-card__promo") : ""}
     <div class="recipe-card__actions">

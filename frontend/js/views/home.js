@@ -6,6 +6,7 @@ import { SITE } from "../core/site.js";
 import { t, tr } from "../core/i18n.js";
 import { html } from "../core/html.js";
 import { getRecipes, getCooks } from "../core/api.js";
+import { setPodium } from "../core/podium.js";
 import { paidInTurn, FEATURED_ON_HOME } from "../core/promo.js";
 import { icon } from "../components/icons.js";
 import { section } from "../components/section-head.js";
@@ -55,8 +56,7 @@ const topCooks = (cooks) => html`<section class="panel cooks" aria-labelledby="c
   <ol class="cooks__list">
     ${cooks.map(
       (c, i) => html`<li class="cook" data-place="${i + 1}">
-      ${i === 0 ? html`<i class="cook__spark" aria-hidden="true"></i><i class="cook__spark" aria-hidden="true"></i>` : ""}
-      <span class="cook__place" data-place="${i + 1}">${i + 1}</span>
+      ${i < 3 ? html`<span class="cook__place cook__place--cup" data-place="${i + 1}"><i class="cook__cup" aria-hidden="true"></i><b>${i + 1}</b></span>` : html`<span class="cook__place" data-place="${i + 1}">${i + 1}</span>`}
       <a class="cook__face" href="/people/${c.id}" tabindex="-1" aria-hidden="true">${rankFrame(c.rank ?? 0, c)}</a>
       <span class="cook__text"><a class="cook__name" href="/people/${c.id}">${c.name}</a><span class="player__rank">${rankChip(c.rank ?? 0)}<span class="player__lv">Lv ${c.lv}</span></span></span>
       ${account.user?.id === c.id ? "" : followButton(c.id, { small: true })}
@@ -110,6 +110,7 @@ const hero = (recipes) => {
 
 export async function view() {
   const [recipes, cooks] = await Promise.all([getRecipes(), getCooks().catch(() => [])]);
+  setPodium(cooks); // the freshest top 3 for every frame on this page
   // the paid row: today's VIP first, then the other paid recipes taking turns (core/promo.js), up to 4
   const featured = paidInTurn(recipes).slice(0, FEATURED_ON_HOME);
   const quick = recipes

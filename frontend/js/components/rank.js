@@ -8,6 +8,10 @@
 // then in front of it), stardust rising, three comets, ripples going out — and it alone wears a crown: a slim modern
 // tiara in gold that stands out against the night, a rainbow drop at its heart, diamonds, glints.
 // Every place draws the same rank, whole: the profile, a card's corner, the author on a recipe, a list. css: .halo, .rank-chip.
+// The site's top 3 cooks (core/podium.js) wear a champion's seal in its place, above every rank: a big starburst seal of
+// their place's metal (gold, silver, bronze; 24 points for the first, 16 for the second, 12 for the third) turning
+// behind them with a holographic shimmer running over it, a thick beveled metal ring with a light chasing round, a
+// hexagon crest on top with the place's number, shock waves going out, glitter twinkling round. css: .podium.
 //   rankFrame(rank, person, { attr })   the person's photo (or first letter) in their halo; attr: e.g. "data-avatar"
 //   rankBadge(rank, person)              the same frame, small, with the name in its title (the corner of a recipe card)
 //   rankChip(rank)                       the title as a small glowing pill, a star at its start (Хан боргоцой: a tiara)
@@ -15,6 +19,7 @@
 import { t } from "../core/i18n.js";
 import { html, raw } from "../core/html.js";
 import { avatarContent } from "./avatar.js";
+import { placeOf } from "../core/podium.js";
 
 export const rankName = (rank) => t(`rank.${rank}`);
 
@@ -53,10 +58,37 @@ const over = (rank) => {
   return raw(parts.join(""));
 };
 
-const frame = (cls, title, rank, person, attr = "") => html`<span class="${cls}" data-rank="${rank}" title="${title}">${around(rank)}<span class="halo__face"${attr ? raw(` ${attr}`) : ""}>${avatarContent(person)}</span>${over(rank)}</span>`;
+const face = (person, attr) => html`<span class="halo__face"${attr ? raw(` ${attr}`) : ""}>${avatarContent(person)}</span>`;
+const frame = (cls, title, rank, person, attr = "") => html`<span class="${cls}" data-rank="${rank}" title="${title}">${around(rank)}${face(person, attr)}${over(rank)}</span>`;
 
-export const rankFrame = (rank, person, { attr = "" } = {}) => frame("halo", rankName(rank), rank, person, attr);
+// the champion's seal: the starburst (points by place) as a clip-path, glow and waves behind, the ring, the photo,
+// glitter, the crest with the number
+const burst = (n, inner) =>
+  Array.from({ length: n * 2 }, (_, i) => {
+    const a = (i / (n * 2)) * 2 * Math.PI - Math.PI / 2;
+    const r = (i % 2 ? inner : 1) * 50;
+    return `${(50 + r * Math.cos(a)).toFixed(2)}% ${(50 + r * Math.sin(a)).toFixed(2)}%`;
+  }).join(",");
+const SEAL = { 1: burst(24, 0.84), 2: burst(16, 0.82), 3: burst(12, 0.8) };
+const GLITTER = [[-30, 0.86, 0], [25, 0.9, 0.5], [70, 0.84, 1.1], [115, 0.92, 1.7], [160, 0.86, 0.3], [205, 0.9, 0.9], [250, 0.84, 1.5], [300, 0.92, 2]];
+const podium = (cls, title, place, person, attr = "") => html`<span class="${cls} podium" data-place="${place}" title="${title}">${raw(
+  `<i class="podium__glow"></i><i class="podium__wave"></i><i class="podium__wave podium__wave--2"></i>` +
+    `<i class="podium__seal" style="clip-path:polygon(${SEAL[place]})"></i><i class="podium__seal podium__seal--back" style="clip-path:polygon(${SEAL[place]})"></i>` +
+    `<i class="podium__ring"></i>`,
+)}${face(person, attr)}${raw(
+  GLITTER.map(([a, r, t]) => `<i class="halo__spark" style="--a:${a}deg;--r:${r};--t:${t}s"></i>`).join("") +
+    `<i class="podium__crest"><b><span>${place}</span></b></i>`,
+)}</span>`;
+const placeName = (place) => t("rank.place").replace("{n}", place);
 
-export const rankBadge = (rank, person) => frame("halo halo--badge", `${person.name} · ${rankName(rank)}`, rank, person);
+export const rankFrame = (rank, person, { attr = "" } = {}) => {
+  const place = placeOf(person.id);
+  return place ? podium("halo", `${placeName(place)} · ${rankName(rank)}`, place, person, attr) : frame("halo", rankName(rank), rank, person, attr);
+};
+
+export const rankBadge = (rank, person) => {
+  const place = placeOf(person.id);
+  return place ? podium("halo halo--badge", `${person.name} · ${placeName(place)}`, place, person) : frame("halo halo--badge", `${person.name} · ${rankName(rank)}`, rank, person);
+};
 
 export const rankChip = (rank) => html`<span class="rank-chip" data-rank="${rank}">${rank ? raw(`<i class="rank-chip__icon"></i>`) : ""}<span>${rankName(rank)}</span></span>`;
