@@ -228,8 +228,7 @@
   @keyframes cup-shine { 0%, 35% { background-position: 200% 0, 0 0; } 100% { background-position: -100% 0, 0 0; } }
   /* the frames reach past the photo (night sky, podium): a wider column, more room between rows */
   .cooks__list:is(:has(.halo[data-rank="5"]), :has(.podium)) .cook { grid-template-columns: 1.9rem 4.5rem minmax(0, 1fr) auto; }
-  .cooks__list:has(.halo[data-rank="5"]) .cook:has(.halo[data-rank="5"]), .cook:has(.podium) { margin-block: 0.7rem; }
-  .cook:has(.podium) { margin-block: 0.8rem; } /* room for the seal, the crest */
+  .cooks__list:has(.halo[data-rank="5"]) .cook:has(.halo[data-rank="5"]), .cook:has(.podium) { margin-block: 0.7rem; } /* room for the night sky, the seal */
   .cook__face { display: flex; justify-content: center; margin-bottom: calc(var(--medal) * 0.1); }
   /* the first three names in the metal of their place */
   .cook[data-place="1"] .cook__name, .cook[data-place="2"] .cook__name, .cook[data-place="3"] .cook__name { background: var(--place-metal) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: place-shine 5s linear infinite; }
@@ -242,6 +241,7 @@
   .cook__name { overflow: hidden; color: var(--text-title-color); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
   a.cook__name:hover { text-decoration: underline; }
   .cook .player__rank { font-size: 0.72rem; flex-wrap: nowrap; }
+  .cook .player__lv { white-space: nowrap; }
   .cook .rank-chip { font-size: 0.68rem; }
   .follow-mini { width: 2.2rem; height: 2.2rem; }
   .follow-mini .icon { width: 1rem; height: 1rem; }
@@ -460,16 +460,25 @@
   .orb--icon .icon { width: 40%; height: 40%; }
 
   /* ---------- wide screens: today's recipe sits beside the main column ---------- */
+  @media (min-width: 1180px) and (max-height: 800px) { .dash__side .cook:nth-child(n + 5) { display: none; } }
+  @media (min-width: 1180px) and (max-height: 750px) { .dash__side .cook:nth-child(n + 4) { display: none; } }
+  @media (min-width: 1180px) and (max-height: 690px) { .dash__side .suggest__photo { min-height: 6.5rem; } }
   @media (min-width: 1180px) {
     .dash { grid-template-columns: minmax(0, 1fr) 21rem; padding-bottom: 0; } /* no room under the side panel, so it never gets pushed up at the end of the page */
-    /* the side stays in view and always fits the screen: the pick photo keeps a good size, the best cooks scroll
-       inside their panel when the screen is short */
+    /* the side stays in view and always fits the screen without scrolling: the best cooks keep their full height
+       (compact rows), the pick photo gives way down to 8rem; shorter screens show fewer cooks */
     .dash__side { position: sticky; top: 5.9rem; display: flex; flex-direction: column; max-height: calc(100dvh - 6.9rem); }
-    .suggest { flex: none; }
-    .suggest__stage { flex-direction: column; }
-    .suggest__photo { height: clamp(11rem, 30dvh, 17rem); aspect-ratio: auto; }
-    .panel.cooks { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 12rem; }
-    .cooks__list { flex: 1 1 auto; min-height: 0; margin-inline: -0.4rem; padding: 0.3rem 0.4rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--surface-border) transparent; }
+    .suggest { flex: 0 1 auto; min-height: 0; }
+    .suggest__stage { flex: 0 1 auto; min-height: 0; flex-direction: column; }
+    .suggest__card { flex: 0 1 auto; min-height: 0; }
+    .suggest__photo { flex: 0 1 17rem; min-height: 8rem; aspect-ratio: auto; }
+    .cooks { flex: none; }
+    .dash__side .cook { --medal: 2.2rem; grid-template-columns: 1.7rem 2.2rem minmax(0, 1fr) auto; gap: 0.5rem; padding-block: 0.2rem; }
+    .dash__side .cooks__list:is(:has(.halo[data-rank="5"]), :has(.podium)) .cook { grid-template-columns: 1.7rem 3.4rem minmax(0, 1fr) auto; }
+    .dash__side .cooks__list .cook:has(.podium), .dash__side .cooks__list .cook:has(.halo[data-rank="5"]) { margin-block: 0.4rem; }
+    .dash__side .cook__place--cup { --d: 1.7rem; width: 1.6rem; height: 1.75rem; }
+    .dash__side .cook__place--cup[data-place="1"] { width: 1.7rem; height: 1.9rem; }
+    .dash__side .cook__name { font-size: 0.92rem; }
     .topbar__tools { width: 21rem; }
   }
   /* narrower screens: one column in this order — banner, today's pick, categories, paid row, quick meals, best cooks */
