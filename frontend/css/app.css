@@ -1148,6 +1148,22 @@
   .rank-chip:not([data-rank="0"])::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 40%, rgb(255 255 255 / 0.55) 50%, transparent 60%) 160% 0 / 300% 100% no-repeat; animation: chip-sheen 3.6s 1s ease-in-out infinite; }
   @keyframes chip-sheen { 0%, 55% { background-position: 160% 0; } 90%, 100% { background-position: -60% 0; } }
   @media (prefers-reduced-motion: reduce) { .halo, .halo *, .halo *::before, .halo *::after, .rank-chip, .rank-chip *, .rank-chip::after { animation: none !important; } .halo__ember, .halo__ripple { display: none; } }
+  /* the card of every rank (components/rank.js rankTip): opens next to a rank chip that is pointed at or focused —
+     the achievement card's look (.medal-tip), each rank in its own small halo with all its effects, yours marked */
+  .rank-chip[data-tip] { cursor: help; }
+  .rank-chip[data-tip]:focus-visible { outline: 2px solid var(--focus-color); outline-offset: 2px; }
+  .friend .rank-chip[data-tip] { z-index: 2; } /* above the link that makes the whole card clickable */
+  .medal-tip.rank-tip { position: fixed; top: 0; left: 0; z-index: 60; width: 19rem; transform: translateY(0.4rem); }
+  .medal-tip.rank-tip.is-open { opacity: 1; visibility: visible; transform: none; }
+  .rank-tip__rows { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+  .rank-tip__rows li { display: grid; grid-template-columns: 3rem auto 1fr auto; align-items: center; gap: 0.6rem; min-height: 3.3rem; padding: 0.25rem 0.6rem 0.25rem 0.35rem; border-radius: var(--radius-2); color: var(--text-muted-color); font-size: var(--text-caption-size); }
+  .rank-tip__rows li[data-rank="5"] { margin-top: 0.4rem; } /* room for the tiara */
+  .rank-tip__rows li[data-current] { background: color-mix(in srgb, var(--rk2, var(--orange-500)) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rk2, var(--orange-500)) 45%, transparent); color: var(--text-body-color); }
+  .rank-tip__rows .rank-chip { font-size: 0.72rem; }
+  .rank-tip__rows b { justify-self: end; color: var(--text-title-color); font-weight: 800; }
+  .rank-tip__rows em { min-width: 2.2rem; color: var(--orange-700); font-size: 0.72rem; font-style: normal; font-weight: 850; text-align: right; }
+  .halo--tip { --d: 2.1rem; justify-self: center; }
+  .halo--tip .halo__face { font-size: calc(var(--d) * 0.42); }
   /* achievements: round badges that get richer with every level (data-level 1–5: bronze, silver, gold, diamond, legend).
      .award is a box of the same size at every level (so the names line up) with the disc (.medal) in it and more around
      it at every level: silver a ring, gold a laurel, diamond wings + a turning ring + a gem, legend a glow, turning rays,

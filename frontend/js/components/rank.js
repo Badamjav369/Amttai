@@ -14,12 +14,15 @@
 // hexagon crest on top with the place's number, shock waves going out, glitter twinkling round. css: .podium.
 //   rankFrame(rank, person, { attr })   the person's photo (or first letter) in their halo; attr: e.g. "data-avatar"
 //   rankBadge(rank, person)              the same frame, small, with the name in its title (the corner of a recipe card)
-//   rankChip(rank)                       the title as a small glowing pill, a star at its start (Хан боргоцой: a tiara)
+//   rankChip(rank)                       the title as a small glowing pill, a star at its start (Хан боргоцой: a tiara);
+//                                        pointing at it (or focusing it) opens a small card of every rank, each drawn
+//                                        whole with its effects, the Lv it needs, the one you have marked (.rank-tip)
 //   rankName(rank)
 import { t } from "../core/i18n.js";
 import { html, raw } from "../core/html.js";
 import { avatarContent } from "./avatar.js";
 import { placeOf } from "../core/podium.js";
+import { RANK_LV } from "../core/achievements.js";
 
 export const rankName = (rank) => t(`rank.${rank}`);
 
@@ -91,4 +94,51 @@ export const rankBadge = (rank, person) => {
   return place ? podium("halo halo--badge", `${person.name} · ${placeName(place)}`, place, person) : frame("halo halo--badge", `${person.name} · ${rankName(rank)}`, rank, person);
 };
 
-export const rankChip = (rank) => html`<span class="rank-chip" data-rank="${rank}">${rank ? raw(`<i class="rank-chip__icon"></i>`) : ""}<span>${rankName(rank)}</span></span>`;
+const chip = (rank, more = "") => html`<span class="rank-chip" data-rank="${rank}"${raw(more)}>${rank ? raw(`<i class="rank-chip__icon"></i>`) : ""}<span>${rankName(rank)}</span></span>`;
+export const rankChip = (rank) => chip(rank, ` data-tip tabindex="0"`);
+
+// the card of every rank: from Үр to Хан боргоцой, each in its own halo, the Lv it starts at, yours marked
+const FROM_LV = [0, ...RANK_LV];
+const rankTip = (current) => html`
+<p class="medal-tip__head"><b>${t("rank.tip.title")}</b></p>
+<p class="medal-tip__about">${t("rank.tip.about")}</p>
+<ul class="rank-tip__rows">${FROM_LV.map(
+  (lv, k) => html`<li data-rank="${k}"${k === current ? raw(" data-current") : ""}>${frame("halo halo--tip", rankName(k), k, { name: rankName(k) })}${chip(k)}<b>Lv ${lv}+</b>${k === current ? html`<em>${t("rank.tip.now")}</em>` : html`<em></em>`}</li>`,
+)}</ul>`;
+
+// one card for the whole page, put next to the chip that is pointed at or focused, closed when it is left
+if (typeof document !== "undefined") {
+  let card = null;
+  let owner = null;
+  const close = () => {
+    card?.classList.remove("is-open");
+    owner?.removeAttribute("aria-describedby");
+    owner = null;
+  };
+  const open = (target) => {
+    if (owner === target) return;
+    if (!card) {
+      card = Object.assign(document.createElement("div"), { id: "rank-tip", className: "medal-tip rank-tip" });
+      card.setAttribute("role", "tooltip");
+    }
+    card.innerHTML = rankTip(Number(target.dataset.rank));
+    document.body.append(card);
+    owner = target;
+    target.setAttribute("aria-describedby", "rank-tip");
+    const r = target.getBoundingClientRect();
+    const { offsetWidth: w, offsetHeight: h } = card;
+    const below = r.bottom + 10 + h <= innerHeight - 8;
+    card.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+    card.style.top = `${below ? r.bottom + 10 : Math.max(8, r.top - h - 10)}px`;
+    requestAnimationFrame(() => card.classList.add("is-open"));
+  };
+  const chipAt = (el) => el?.closest?.(".rank-chip[data-tip]");
+  document.addEventListener("pointerover", (e) => {
+    const target = chipAt(e.target);
+    if (target) open(target);
+    else if (owner && !e.target.closest?.(".rank-tip")) close();
+  });
+  document.addEventListener("focusin", (e) => (chipAt(e.target) ? open(chipAt(e.target)) : close()));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && close());
+  addEventListener("scroll", close, { passive: true });
+}
