@@ -199,6 +199,8 @@ export async function google(request, env) {
   if (!input) return badBody();
   const claims = await verifyGoogleToken(input.credential, env.GOOGLE_CLIENT_ID);
   if (!claims) return fail(401, "bad_google", "Google sign-in could not be verified");
+  // the page that went to Google made a nonce; the token must carry the same one (a token taken from elsewhere does not)
+  if ((claims.nonce ?? null) !== (typeof input.nonce === "string" ? input.nonce : null)) return fail(401, "bad_google", "Google sign-in could not be verified");
   const email = claims.email.toLowerCase();
 
   let user = await env.DB.prepare("SELECT id FROM users WHERE google_id = ?").bind(claims.sub).first();

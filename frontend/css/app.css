@@ -757,7 +757,6 @@
   .auth__g { flex: none; width: 1.15rem; height: 1.15rem; }
   .auth__google:hover .auth__gbtn { transform: translateY(-2px); background: var(--surface-solid); border-color: rgb(242 107 10 / 0.35); }
   .auth__google:focus-within .auth__gbtn { outline: 3px solid var(--focus-color); outline-offset: 2px; }
-  .auth__gmask { position: absolute; top: 0; left: 0; overflow: hidden; opacity: 0; transform-origin: 0 0; }
   .auth__or { display: flex; align-items: center; gap: 0.8rem; color: var(--text-muted-color); font-size: 0.85rem; font-weight: 700; }
   .auth__or::before, .auth__or::after { content: ""; flex: 1; height: 1px; background: var(--surface-border); }
   .auth__form { display: grid; gap: 0.9rem; }

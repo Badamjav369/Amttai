@@ -158,7 +158,8 @@ export const getMe = () => requestJSON("/api/me");
 const post = (path, data = {}) => requestJSON(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
 export const register = (data) => post("/api/auth/register", { ...data, lang });
 export const login = (data) => post("/api/auth/login", data);
-export const loginWithGoogle = (credential) => post("/api/auth/google", { credential });
+// the ID token Google sent back, with the nonce this tab made for it (core/google.js)
+export const loginWithGoogle = (credential, nonce) => post("/api/auth/google", { credential, nonce });
 export const logout = () => post("/api/auth/logout");
 
 // email links (backend/recovery.js)

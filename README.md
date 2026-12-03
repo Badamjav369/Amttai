@@ -125,7 +125,7 @@ users ──< sessions
 
 ## Google-ээр нэвтрэх (нэг удаа тохируулна)
 1. Google Cloud Console → APIs & Services → Credentials → **OAuth client ID** (төрөл: Web application).
-2. *Authorized JavaScript origins*-д нэм: `http://localhost:5173` болон deploy хийсэн домэйн (`https://….workers.dev`).
+2. *Authorized redirect URIs*-д нэм: `http://localhost:5173/auth/google`, `https://amttai.badamjav070.workers.dev/auth/google` (домэйн холбосны дараа `https://<домэйн>/auth/google`). Товч дарахад хуудас Google руу шилжээд `/auth/google` руу буцна (`frontend/js/core/google.js`): popup, гуравдагч талын cookie хэрэггүй.
 3. Гарсан Client ID-г **local**-д `.dev.vars` файлд (git-д орохгүй): `GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com`, **deploy**-д `wrangler.jsonc` дахь `vars.GOOGLE_CLIENT_ID`-д бич.
 4. Client ID хоосон бол Google товч харагдахгүй, имэйлээр нэвтрэх хэвээр ажиллана.
 

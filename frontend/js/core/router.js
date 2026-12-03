@@ -24,6 +24,7 @@ const ROUTES = [
   ["/following", "following", "following/following", []],
   ["/profile", "profile", "profile/profile", ["components/section-head"]],
   ["/verify", "verify", null, []],
+  ["/auth/google", "google", null, []],
   ["/reset", "reset", "reset/reset", ["components/sign-in"]],
 ];
 

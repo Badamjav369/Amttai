@@ -126,3 +126,11 @@ test("Google: forged, foreign, expired and unverified tokens are refused", async
   assert.equal(await env.DB.prepare("SELECT count(*) AS n FROM users").first("n"), 0);
   assert.equal((await browser(newEnv()).post("/api/auth/google", { credential: await idToken() })).status, 401, "no client id configured: Google sign-in is off");
 });
+
+test("Google (the page went to Google and back): the token's nonce must be the one this browser made", async () => {
+  const credential = await idToken({ nonce: "n-123" });
+  assert.equal((await b.post("/api/auth/google", { credential })).status, 401, "no nonce sent");
+  assert.equal((await b.post("/api/auth/google", { credential, nonce: "other" })).status, 401, "another nonce");
+  assert.equal((await b.post("/api/auth/google", { credential: await idToken(), nonce: "n-123" })).status, 401, "a token without the nonce");
+  assert.equal((await b.post("/api/auth/google", { credential, nonce: "n-123" })).status, 200);
+});

@@ -1,10 +1,10 @@
 // The sign-in window: it opens over the page you are on and the page behind it is blurred (css: .dialog--auth).
 // Email and password (sign in / sign up in one window; "forgot password" asks for the email only and mails a link),
-// then Google's own button below it. Resolves true when the person is
+// then "Continue with Google" below it (the page goes to Google and back: core/google.js). Resolves true when the person is
 // signed in, false when the window is closed. Native <dialog> + showModal(): focus stays inside, Esc closes.
-import { t, lang } from "../core/i18n.js";
+import { t } from "../core/i18n.js";
 import { html } from "../core/html.js";
-import { register, login, loginWithGoogle, forgotPassword } from "../core/api.js";
+import { register, login, forgotPassword } from "../core/api.js";
 import { account } from "../core/me.js";
 import { icon } from "./icons.js";
 import { toast } from "./toast.js";
@@ -14,21 +14,6 @@ const GOOGLE_G = '<svg class="auth__g" viewBox="0 0 48 48" aria-hidden="true"><p
 
 const MAX = { name: 40, email: 254, password: 128 };
 const MESSAGE = { required: "err.required", too_short: "auth.err.short", too_long: "err.too_long", invalid: "auth.err.email", taken: "auth.err.taken" };
-
-// Google's script, loaded once, when a window opens and the site has a client id
-let google;
-const loadGoogle = () =>
-  (google ??= new Promise((resolve, reject) => {
-    const script = Object.assign(document.createElement("script"), { src: "https://accounts.google.com/gsi/client", async: true });
-    script.onload = () => resolve(window.google);
-    script.onerror = () => {
-      google = null;
-      reject(new Error("Google script"));
-    };
-    document.head.append(script);
-  }));
-let googleReady = false;
-let onCredential = () => {};
 
 let current = null; // the window that is open now: there is only ever one
 export function openAuth({ mode = "login" } = {}) {
@@ -71,8 +56,7 @@ function show(startMode) {
       </form>
       <p class="auth__or" data-or data-hide="forgot" hidden>${t("auth.or")}</p>
       <div class="auth__google" data-google data-hide="forgot" hidden>
-        <span class="btn btn--soft auth__gbtn">${t("auth.google")}</span>
-        <div class="auth__gmask" data-google-mask></div>
+        <button class="btn btn--soft auth__gbtn" type="button">${t("auth.google")}</button>
       </div>
     </div>`;
   dialog.querySelector(".auth__gbtn").insertAdjacentHTML("afterbegin", GOOGLE_G);
@@ -126,40 +110,17 @@ function show(startMode) {
     drawGoogle();
   };
 
-  // Google draws its own button; it answers with a signed token that the server checks (backend/auth.js)
-  async function drawGoogle() {
-    const box = dialog.querySelector("[data-google]");
-    const id = account.googleClientId;
-    if (!id) return;
-    try {
-      const g = await loadGoogle();
-      if (!dialog.isConnected) return;
-      if (!googleReady) {
-        g.accounts.id.initialize({ client_id: id, callback: (r) => onCredential(r.credential) });
-        googleReady = true;
-      }
-      onCredential = async (credential) => {
-        if (busy) return;
-        busy = true;
-        clearErrors();
-        try {
-          signedIn(await loginWithGoogle(credential));
-        } catch (err) {
-          showProblem(err, "auth.err.google");
-        }
-      };
-      box.hidden = false;
-      dialog.querySelector("[data-or]").hidden = false;
-      // the visible button is the site's own; Google's real button sits over it, invisible, scaled to the same size,
-      // so a click still reaches Google (which answers with the signed token)
-      const mask = box.querySelector("[data-google-mask]");
-      mask.replaceChildren();
-      const { offsetWidth: w, offsetHeight: h } = box.querySelector(".auth__gbtn"); // layout size: the window may still be opening (scaled)
-      const width = Math.round(Math.min(400, w || 320));
-      g.accounts.id.renderButton(mask, { type: "standard", theme: "outline", size: "large", text: "continue_with", width, locale: lang });
-      mask.style.transform = `scale(${w / width || 1}, ${h / 40 || 1})`;
-    } catch {} // Google could not be reached: the email form still works
+  // Google: the page goes to Google and comes back to /auth/google signed in (core/google.js), so it works without
+  // popups or third-party cookies
+  function drawGoogle() {
+    if (!account.googleClientId) return;
+    dialog.querySelector("[data-google]").hidden = false;
+    dialog.querySelector("[data-or]").hidden = false;
   }
+  dialog.querySelector(".auth__gbtn").addEventListener("click", async (e) => {
+    e.currentTarget.setAttribute("aria-busy", "true");
+    (await import("../core/google.js")).startGoogle(account.googleClientId);
+  });
 
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog || e.target.closest("[data-close]")) return dialog.close("cancel"); // the dark area around it too
