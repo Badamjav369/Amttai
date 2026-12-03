@@ -53,6 +53,7 @@ db/seed/                        users.json (8 хэрэглэгч, saved жагс
 scripts/seed.mjs                тест өгөгдлийг DB-д, зургийг photo store-д (R2) оруулна
 scripts/local-bindings.mjs      dev болон тестэд D1, R2-ийн орлох хувилбар
 scripts/setup.mjs               Cloudflare-ийн D1, R2-г нэг удаа үүсгэнэ (`npm run setup`)
+scripts/add-recipes.mjs         өөрийн жоруудыг (Images/recipes.json) зурагтай нь бүртгэл дээрээ нэмнэ (`npm run add-recipes`)
 tests/                          node:test
 dev.mjs  wrangler.jsonc
 ```
@@ -230,6 +231,14 @@ npx wrangler d1 execute amttai-db --remote --command "SELECT r.recipe_id, r.reas
 2. mn / en, light / dark, 390px / 1440px дээр шалга.
 3. Commit message: `feat:`, `fix:`, `style:`, `copy:`, `chore:` угтвартай, нэг өөрчлөлт — нэг commit.
 4. Push хийхийн өмнө `git pull`.
+
+## Өөрийн жоруудыг terminal-аас нэмэх
+`Images/recipes.json` (git-д орохгүй) дахь жорууд, зурагтай нь, таны бүртгэл дээр нэмэгдэнэ (монгол, англи хоёр хэлээр, жор нэмэх формын дүрмээр шалгана). Ижил монгол нэртэй жор аль хэдийн байвал алгасна.
+```
+npm run add-recipes -- --email you@gmail.com            # бодит сайт (wrangler-ээр D1, R2)
+npm run add-recipes -- --email you@gmail.com --local    # local сайт (`npm run dev`-ийг эхлээд зогсооно)
+```
+Бүртгэл тухайн сайт дээр урьдчилан байх ёстой (нэг удаа нэвтэрнэ).
 
 ## Тест өгөгдөл
 

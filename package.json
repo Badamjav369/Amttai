@@ -8,6 +8,7 @@
     "start": "node --disable-warning=ExperimentalWarning dev.mjs",
     "lh": "node --disable-warning=ExperimentalWarning dev.mjs --prod",
     "seed": "node --disable-warning=ExperimentalWarning scripts/seed.mjs",
+    "add-recipes": "node --disable-warning=ExperimentalWarning scripts/add-recipes.mjs",
     "test": "node --disable-warning=ExperimentalWarning --test",
     "setup": "node scripts/setup.mjs",
     "db:migrate": "wrangler d1 migrations apply amttai-db --remote",
