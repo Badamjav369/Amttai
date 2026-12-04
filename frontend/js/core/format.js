@@ -25,3 +25,15 @@ export const scaleAmount = (amount, from, to) => (amount == null ? null : (amoun
 
 // 95 → { h: 1, m: 35 }
 export const splitMinutes = (minutes) => ({ h: Math.floor(minutes / 60), m: minutes % 60 });
+
+// ingredients or steps → the runs of rows under the same subtitle, in order: [{ section: { mn, en } | null, rows }].
+// A recipe without subtitles is one run with section null.
+export function groupBySection(rows) {
+  const groups = [];
+  for (const row of rows) {
+    const last = groups.at(-1);
+    if (last && (last.section?.mn ?? null) === (row.section?.mn ?? null)) last.rows.push(row);
+    else groups.push({ section: row.section ?? null, rows: [row] });
+  }
+  return groups;
+}

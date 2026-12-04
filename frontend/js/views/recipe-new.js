@@ -39,6 +39,15 @@ export const stepRow = (n, value = "") => html`
   <p class="field__error row__error" hidden></p>
 </li>`;
 
+// a subtitle inside the ingredients or the steps ("Filling", "Dipping sauce"): the rows below it belong to it
+export const sectionRow = (kind, value = "") => html`
+<li class="row row--section" data-row data-section>
+  <span class="row__mark" aria-hidden="true">${icon("subtitle")}</span>
+  <input class="input row__section" name="section" autocomplete="off" maxlength="${LIMITS.section[1]}" placeholder="${t(`form.sectionPlaceholder.${kind}`)}" aria-label="${t("form.section")}" value="${value}">
+  <button class="icon-btn row__remove" type="button" data-remove aria-label="${t("form.removeSection")}">${icon("close")}</button>
+  <p class="field__error row__error" hidden></p>
+</li>`;
+
 const number = (name, min, max, placeholder = "") =>
   html`<input class="input" id="f-${name}" name="${name}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1" placeholder="${placeholder}" aria-describedby="f-${name}-error">`;
 
@@ -109,14 +118,20 @@ export async function view({ id } = {}) {
         <legend class="panel__title">${t("recipe.ingredients")}</legend>
         <ol class="rows" data-rows="ingredients">${[1, 2, 3].map((n) => ingredientRow(n))}</ol>
         <p class="field__error" id="f-ingredients-error" hidden></p>
-        <button class="btn btn--soft btn--small" type="button" data-add="ingredients">${icon("plus")}${t("form.addIngredient")}</button>
+        <div class="rows__add">
+          <button class="btn btn--soft btn--small" type="button" data-add="ingredients">${icon("plus")}${t("form.addIngredient")}</button>
+          <button class="btn btn--ghost btn--small" type="button" data-add-section="ingredients">${icon("subtitle")}${t("form.addSection")}</button>
+        </div>
       </fieldset>
 
       <fieldset class="panel" data-field="steps" aria-describedby="f-steps-error">
         <legend class="panel__title">${t("recipe.steps")}</legend>
         <ol class="rows" data-rows="steps">${[1, 2].map((n) => stepRow(n))}</ol>
         <p class="field__error" id="f-steps-error" hidden></p>
-        <button class="btn btn--soft btn--small" type="button" data-add="steps">${icon("plus")}${t("form.addStep")}</button>
+        <div class="rows__add">
+          <button class="btn btn--soft btn--small" type="button" data-add="steps">${icon("plus")}${t("form.addStep")}</button>
+          <button class="btn btn--ghost btn--small" type="button" data-add-section="steps">${icon("subtitle")}${t("form.addSection")}</button>
+        </div>
       </fieldset>
 
       ${edit

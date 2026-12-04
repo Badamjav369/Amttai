@@ -9,7 +9,7 @@ import { t, tr, lang } from "../core/i18n.js";
 import { html } from "../core/html.js";
 import { getRecipe, getRecipes, getPerson } from "../core/api.js";
 import { account, mine } from "../core/me.js";
-import { formatAmount, splitMinutes } from "../core/format.js";
+import { formatAmount, splitMinutes, groupBySection } from "../core/format.js";
 import { achievementsOf } from "../core/achievements.js";
 import { byline } from "../components/profile-hero.js";
 import { followButton } from "../components/follow-button.js";
@@ -126,8 +126,10 @@ export async function view({ id }) {
           <button class="stepper__btn" type="button" data-servings="1" aria-label="${t("servings.more")}">${icon("plus")}</button>
         </div>
       </div>
+      ${groupBySection(r.ingredients).map(
+        (g) => html`${g.section ? html`<h3 class="list-section">${tr(g.section)}</h3>` : ""}
       <ul class="checklist">
-        ${r.ingredients.map(
+        ${g.rows.map(
           (i) => html`<li><label class="check">
             <input class="check__input" type="checkbox">
             <span class="check__box" aria-hidden="true">${icon("check")}</span>
@@ -135,7 +137,8 @@ export async function view({ id }) {
             <span class="check__amount" data-amount="${i.amount ?? ""}" data-unit="${i.unit}">${amountText(i.amount, i.unit)}</span>
           </label></li>`,
         )}
-      </ul>
+      </ul>`,
+      )}
     </section>
 
     <section class="panel steps" aria-labelledby="steps-title">
@@ -146,15 +149,18 @@ export async function view({ id }) {
         </p>
         <span class="progress__track" aria-hidden="true"><span class="progress__bar" style="--p:0"></span></span>
       </div>
+      ${groupBySection(r.steps).map(
+        (g, k) => html`${g.section ? html`<h3 class="list-section">${tr(g.section)}</h3>` : ""}
       <ol class="step-list">
-        ${r.steps.map(
-          (s, n) => html`<li class="step${n === 0 ? " is-current" : ""}"><label class="step__label">
+        ${g.rows.map(
+          (s, n) => html`<li class="step${k === 0 && n === 0 ? " is-current" : ""}"><label class="step__label">
             <input class="step__input" type="checkbox">
             <span class="step__num" aria-hidden="true"><span>${n + 1}</span>${icon("check")}</span>
             <span class="step__text">${withTimes(tr(s))}</span>
           </label></li>`,
         )}
-      </ol>
+      </ol>`,
+      )}
     </section>
   </div>
 

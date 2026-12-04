@@ -48,8 +48,10 @@ export function toRecipe(row, { cats, ingredients, steps = null }) {
   };
   if (steps) {
     recipe.about = row.about_mn ? { mn: row.about_mn, en: row.about_en } : null; // the cook's short word about the dish, or null
-    recipe.ingredients = ingredients.map((i) => ({ amount: i.amount, unit: i.unit, name: { mn: i.name_mn, en: i.name_en } }));
-    recipe.steps = steps.map((s) => ({ mn: s.text_mn, en: s.text_en }));
+    // section: the subtitle a row sits under ("Filling"), only on rows that have one
+    const section = (r) => (r.section_mn ? { section: { mn: r.section_mn, en: r.section_en } } : {});
+    recipe.ingredients = ingredients.map((i) => ({ amount: i.amount, unit: i.unit, name: { mn: i.name_mn, en: i.name_en }, ...section(i) }));
+    recipe.steps = steps.map((s) => ({ mn: s.text_mn, en: s.text_en, ...section(s) }));
   } else {
     // the list has no ingredients, only their names as one string, so the search box can find "egg" or "өндөг"
     recipe.keywords = [...new Set(ingredients.flatMap((i) => [i.name_mn, i.name_en]))].join(" · ").toLowerCase();
@@ -100,8 +102,8 @@ async function loadRecipe(env, id) {
   const [recipe, cats, ingredients, steps] = await env.DB.batch([
     env.DB.prepare(`SELECT ${COLUMNS}, about_mn, about_en FROM recipes WHERE id = ?`).bind(id),
     env.DB.prepare("SELECT category_id FROM recipe_categories WHERE recipe_id = ? ORDER BY position").bind(id),
-    env.DB.prepare("SELECT amount, unit, name_mn, name_en FROM ingredients WHERE recipe_id = ? ORDER BY position").bind(id),
-    env.DB.prepare("SELECT text_mn, text_en FROM steps WHERE recipe_id = ? ORDER BY position").bind(id),
+    env.DB.prepare("SELECT amount, unit, name_mn, name_en, section_mn, section_en FROM ingredients WHERE recipe_id = ? ORDER BY position").bind(id),
+    env.DB.prepare("SELECT text_mn, text_en, section_mn, section_en FROM steps WHERE recipe_id = ? ORDER BY position").bind(id),
   ]);
   const row = recipe.results[0];
   return row ? toRecipe(row, { cats: cats.results, ingredients: ingredients.results, steps: steps.results }) : null;
@@ -160,8 +162,13 @@ async function readRecipeForm(request, env) {
 // the rows that hang on a recipe, as statements for one batch
 const partsOf = (db, id, r) => [
   ...r.cats.map((c, n) => db.prepare("INSERT INTO recipe_categories (recipe_id, category_id, position) VALUES (?, ?, ?)").bind(id, c, n)),
-  ...r.ingredients.map((i, n) => db.prepare("INSERT INTO ingredients (recipe_id, position, amount, unit, name_mn, name_en) VALUES (?, ?, ?, ?, ?, ?)").bind(id, n, i.amount, i.unit, i.name, i.name)),
-  ...r.steps.map((s, n) => db.prepare("INSERT INTO steps (recipe_id, position, text_mn, text_en) VALUES (?, ?, ?, ?)").bind(id, n, s, s)),
+  ...r.ingredients.map((i, n) =>
+    db.prepare("INSERT INTO ingredients (recipe_id, position, amount, unit, name_mn, name_en, section_mn, section_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").bind(id, n, i.amount, i.unit, i.name, i.name, i.section ?? null, i.section ?? null),
+  ),
+  ...r.steps.map((s, n) => {
+    const section = r.stepSections?.[n] ?? null;
+    return db.prepare("INSERT INTO steps (recipe_id, position, text_mn, text_en, section_mn, section_en) VALUES (?, ?, ?, ?, ?, ?)").bind(id, n, s, s, section, section);
+  }),
 ];
 
 const putPhoto = async (env, id, bytes, contentType) => {

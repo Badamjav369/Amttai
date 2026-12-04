@@ -102,3 +102,19 @@ test("adding with a photo, serving the photo, deleting only your own", async () 
   assert.equal((await anon.call(`/api/recipes/${made.id}`)).status, 404);
   assert.equal((await anon.call(made.photo)).status, 404, "the photo went with it");
 });
+
+test("subtitles in ingredients and steps are kept and come back on their rows", async () => {
+  const env = newEnv();
+  const cook = browser(env);
+  await cook.signUp("Тогооч", "sections@x.mn");
+  const f = new FormData();
+  f.set("data", JSON.stringify({ ...recipe, ingredients: [{ heading: "Дүүргэлт" }, { amount: 500, unit: "g", name: "Мах" }, { heading: "Зуурмаг" }, { amount: 400, unit: "g", name: "Гурил" }], steps: ["Махаа татна.", { heading: "Шарах" }, "Тосонд шарна.", "Сүмстэй гаргана."] }));
+  const res = await cook.call("/api/recipes", { method: "POST", body: f });
+  assert.equal(res.status, 201);
+  const { recipe: made } = await res.json();
+  assert.equal(made.ingredientCount, 2, "a subtitle is not counted as an ingredient");
+  assert.deepEqual(made.ingredients.map((i) => i.section?.mn ?? null), ["Дүүргэлт", "Зуурмаг"]);
+  assert.deepEqual(made.steps.map((s) => s.section?.mn ?? null), [null, "Шарах", "Шарах"]);
+  assert.deepEqual(made.steps[1], { mn: "Тосонд шарна.", en: "Тосонд шарна.", section: { mn: "Шарах", en: "Шарах" } });
+  assert.equal("section" in made.steps[0], false, "no key on a row without a subtitle");
+});

@@ -103,3 +103,15 @@ test("when the translation fails, the recipe keeps its own text on both sides", 
   const second = await add(newEnv({ AI: broken }), mn);
   assert.deepEqual(second.recipe.title, { mn: mn.title, en: mn.title });
 });
+
+test("subtitles are translated once each, on every row they head", async () => {
+  const AI = fakeAI((input) => {
+    const data = JSON.parse(input.messages[1].content);
+    return JSON.stringify({ title: en.title, ingredients: en.ingredients.map((i) => i.name), steps: en.steps, sections: data.sections.map((s) => (s === "Шөл" ? "Soup" : "Garnish")) });
+  });
+  const { recipe } = await add(newEnv({ AI }), { ...mn, ingredients: [{ heading: "Шөл" }, mn.ingredients[0], { heading: "Чимэглэл" }, mn.ingredients[1]], steps: [{ heading: "Шөл" }, ...mn.steps] });
+  assert.match(AI.asked[0].input.messages[1].content, /"sections":\["Шөл","Чимэглэл"\]/);
+  assert.deepEqual(recipe.ingredients.map((i) => i.section), [{ mn: "Шөл", en: "Soup" }, { mn: "Чимэглэл", en: "Garnish" }]);
+  assert.deepEqual(recipe.steps.map((s) => s.section), [{ mn: "Шөл", en: "Soup" }, { mn: "Шөл", en: "Soup" }]);
+  assert.equal(readAnswer('{"title":"A","ingredients":["B"],"steps":["C"]}', { title: "a", ingredients: ["b"], steps: ["c"], sections: ["d"] }), null, "the subtitles missing");
+});

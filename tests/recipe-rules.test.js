@@ -53,3 +53,28 @@ test("photo checks", () => {
   assert.equal(checkPhoto({ size: LIMITS.photoBytes + 1, type: "image/png" }), "photo_size");
   assert.equal(checkPhoto({ size: 10, type: "image/webp" }), null);
 });
+
+test("subtitles group the rows after them and are not rows themselves", () => {
+  const r = validateRecipe({
+    ...good(),
+    ingredients: [{ amount: "1", unit: "tsp", name: "Давс" }, { heading: " Дүүргэлт " }, { amount: "500", unit: "g", name: "Мах" }, { heading: "Зуурмаг" }, { amount: "", unit: "", name: "" }, { amount: "400", unit: "g", name: "Гурил" }, { heading: "Хоосон" }],
+    steps: ["Махаа хэрчинэ.", { heading: "Соус" }, "Соёны сүмс, цуу холино."],
+  });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.value.ingredients, [
+    { amount: 1, unit: "tsp", name: "Давс" }, // rows before the first subtitle have none
+    { amount: 500, unit: "g", name: "Мах", section: "Дүүргэлт" },
+    { amount: 400, unit: "g", name: "Гурил", section: "Зуурмаг" },
+  ]); // a subtitle with nothing under it is dropped
+  assert.deepEqual(r.value.steps, ["Махаа хэрчинэ.", "Соёны сүмс, цуу холино."]);
+  assert.deepEqual(r.value.stepSections, [null, "Соус"]);
+});
+
+test("a subtitle that is too long, or one too many, is marked on its own row", () => {
+  const many = Array.from({ length: 11 }, (_, n) => [{ heading: `Хэсэг ${n}` }, { amount: "", unit: "", name: `Орц ${n}` }]).flat();
+  const r = validateRecipe({ ...good(), ingredients: many, steps: [{ heading: "x".repeat(61) }, "Махаа буцалгана."] });
+  assert.equal(r.errors["ingredients.20"], "too_many");
+  assert.equal(r.errors["steps.0"], "too_long");
+  assert.equal(validateRecipe({ ...good(), ingredients: [{ heading: "Дүүргэлт" }] }).errors.ingredients, "required", "a subtitle alone is not an ingredient");
+  assert.equal(validateRecipe({ ...good(), steps: ["Махаа буцалгана.", { heading: "  " }, "Ногоогоо хийнэ."] }).errors["steps.1"], "required", "an empty subtitle: fill it in or take it away");
+});

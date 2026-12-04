@@ -26,3 +26,14 @@ test("html`` escapes values and keeps its own markup", () => {
   assert.equal(out, `<h3 title="${esc(title)}">${esc(title)}</h3><i>a&amp;b</i><b>ok</b>0`);
   assert.equal(out.includes("<img"), false);
 });
+
+test("rows are grouped under their subtitles, in order", async () => {
+  const { groupBySection } = await import("../frontend/js/core/format.js");
+  const S = (mn) => ({ mn, en: mn.toUpperCase() });
+  const rows = [{ n: 1 }, { n: 2, section: S("a") }, { n: 3, section: S("a") }, { n: 4, section: S("b") }, { n: 5 }];
+  assert.deepEqual(
+    groupBySection(rows).map((g) => [g.section?.mn ?? null, g.rows.map((r) => r.n)]),
+    [[null, [1]], ["a", [2, 3]], ["b", [4]], [null, [5]]],
+  );
+  assert.deepEqual(groupBySection([]), []);
+});

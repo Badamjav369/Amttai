@@ -51,7 +51,7 @@ export function init({ data, signal }) {
   const bar = page.querySelector(".progress__bar");
   // the first step not done yet is the one to do now: it stands out (css .step.is-current)
   const items = steps.map((s) => s.closest(".step"));
-  page.querySelector(".step-list").addEventListener("change", () => {
+  page.querySelector(".steps").addEventListener("change", () => { // every list of steps (one per subtitle)
     const n = steps.filter((s) => s.checked).length;
     const now = steps.findIndex((s) => !s.checked);
     items.forEach((li, i) => li.classList.toggle("is-current", i === now));

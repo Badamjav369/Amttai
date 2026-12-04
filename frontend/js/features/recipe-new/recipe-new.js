@@ -2,6 +2,8 @@
 // the picture it already has stays until you take it away or choose another).
 //   · what you type is kept as a draft in this browser (not the photo), so a reload or a closed tab loses nothing (silently)
 //   · a chosen photo is cropped in a small window first; only the cropped picture is kept and sent
+//   · ingredients and steps can have subtitles ("Filling", "Dipping sauce"): a subtitle row heads the rows below it;
+//     it is sent as { heading } in its place in the list, and step numbers start again at 1 under each one
 //   · the card preview and the ✓/× list follow every key press
 //   · on send, the same rules as the server (core/recipe-rules.js) mark every field that needs fixing, with a
 //     list at the top that links to each; after that first try the marks update as you fix them
@@ -21,7 +23,7 @@ import { navigate } from "../../core/router.js";
 import { signIn } from "../../components/sign-in.js";
 import { confirmDialog } from "../../components/dialog.js";
 import { cropPhoto } from "../../components/crop-dialog.js";
-import { ingredientRow, stepRow } from "../../views/recipe-new.js";
+import { ingredientRow, stepRow, sectionRow } from "../../views/recipe-new.js";
 
 const DRAFT_KEY = "draft";
 const LIMIT_OF = { title: "title", about: "about", minutes: "minutes", servings: "servings", kcal: "kcal", cats: "cats", ingredients: "ingredients", steps: "steps" };
@@ -48,6 +50,9 @@ export function init({ signal, data }) {
 
   // ---------- reading the form ----------
   const rows = (kind) => [...lists[kind].querySelectorAll("[data-row]")];
+  const isSection = (row) => row.hasAttribute("data-section");
+  const items = (kind) => rows(kind).filter((r) => !isSection(r));
+  const sectionValue = (r) => ({ heading: r.querySelector('[name="section"]').value });
   const place = () => form.elements.plan?.value || ""; // "", "vip" or "spotlight" (only when adding)
   const collect = () => ({
     title: field("title").value,
@@ -56,20 +61,24 @@ export function init({ signal, data }) {
     servings: field("servings").value,
     kcal: field("kcal").value,
     cats: [...form.querySelectorAll('[name="cats"]:checked')].map((c) => c.value),
-    ingredients: rows("ingredients").map((r) => ({ amount: r.querySelector('[name="amount"]').value, unit: r.querySelector('[name="unit"]').value, name: r.querySelector('[name="ingredient"]').value })),
-    steps: rows("steps").map((r) => r.querySelector('[name="step"]').value),
+    ingredients: rows("ingredients").map((r) => (isSection(r) ? sectionValue(r) : { amount: r.querySelector('[name="amount"]').value, unit: r.querySelector('[name="unit"]').value, name: r.querySelector('[name="ingredient"]').value })),
+    steps: rows("steps").map((r) => (isSection(r) ? sectionValue(r) : r.querySelector('[name="step"]').value)),
   });
 
-  // rows are numbered 1…n; their ids let the error list link straight to them
+  // rows are numbered 1…n, starting again under each subtitle (the way the recipe page shows them); their ids let
+  // the error list link straight to them. The last row that is not a subtitle cannot be removed.
   const renumber = (kind) => {
+    let n = 0;
+    const only = items(kind).length === 1;
     rows(kind).forEach((row, i) => {
-      const n = i + 1;
-      const first = row.querySelector("input, textarea");
-      first.id = `f-${kind}-${i}`;
+      row.querySelector("input, textarea").id = `f-${kind}-${i}`;
+      if (isSection(row)) return void (n = 0);
+      n += 1;
+      row.dataset.n = n;
       const num = row.querySelector(".row__num");
       if (num) num.textContent = n;
       for (const el of row.querySelectorAll("[aria-label]")) el.setAttribute("aria-label", el.getAttribute("aria-label").replace(/\d+$/, n));
-      row.querySelector("[data-remove]").disabled = rows(kind).length === 1;
+      row.querySelector("[data-remove]").disabled = only;
     });
   };
   // a step box is one line until the text needs more
@@ -78,25 +87,49 @@ export function init({ signal, data }) {
     el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
   };
   const growAll = () => lists.steps.querySelectorAll(".row__text").forEach(grow);
-  const addRow = (kind, value, focus = false) => {
-    const n = rows(kind).length + 1;
-    lists[kind].insertAdjacentHTML("beforeend", String(kind === "ingredients" ? ingredientRow(n, value) : stepRow(n, value)));
+  // a new row at the end, or right after `after`
+  const addRow = (kind, value, focus = false, after = null) => {
+    const markup = String(kind === "ingredients" ? ingredientRow(1, value) : stepRow(1, value));
+    if (after) after.insertAdjacentHTML("afterend", markup);
+    else lists[kind].insertAdjacentHTML("beforeend", markup);
+    const row = after ? after.nextElementSibling : lists[kind].lastElementChild;
     renumber(kind);
-    if (kind === "steps") grow(lists.steps.lastElementChild.querySelector("textarea"));
-    if (focus) lists[kind].lastElementChild.querySelector("input, textarea").focus();
+    if (kind === "steps") grow(row.querySelector("textarea"));
+    if (focus) row.querySelector("input, textarea").focus();
+    return row;
+  };
+  // A subtitle. The first one goes on top, so what is already written falls under it; later ones go at the end with
+  // an empty row under them, ready to type into.
+  const addSection = (kind, value = "", { focus = false, top = false } = {}) => {
+    if (top) lists[kind].insertAdjacentHTML("afterbegin", String(sectionRow(kind, value)));
+    else lists[kind].insertAdjacentHTML("beforeend", String(sectionRow(kind, value)));
+    const row = top ? lists[kind].firstElementChild : lists[kind].lastElementChild;
+    renumber(kind);
+    if (focus) row.querySelector("input").focus();
+    return row;
   };
 
   // ---------- errors ----------
   const message = (key, code) => {
     const base = key.split(".")[0];
-    const limit = LIMITS[key.includes(".") ? (base === "steps" ? "step" : "ingredientName") : LIMIT_OF[base]] ?? [];
+    const row = key.includes(".") ? rows(base)[Number(key.split(".")[1])] : null;
+    if (row && isSection(row) && code === "too_many") return t("err.sections").replace("{max}", LIMITS.sections);
+    const limit = LIMITS[row ? (isSection(row) ? "section" : base === "steps" ? "step" : "ingredientName") : LIMIT_OF[base]] ?? [];
     if (code === "photo_type" || code === "photo_size") return t(`err.${code}`);
     if (code === "invalid" && base === "ingredients") return t("err.amount");
     return t(`err.${code}`).replace("{min}", limit[0]).replace("{max}", limit[1]);
   };
   const label = (key) => {
     const [base, i] = key.split(".");
-    if (i != null) return `${t(base === "steps" ? "form.step" : "form.ingredient")} ${Number(i) + 1}`;
+    if (i != null) {
+      const row = rows(base)[Number(i)];
+      if (!row || isSection(row)) return t("form.section");
+      // "Step 2 (Dipping sauce)": the number shown on the row, and its subtitle when it has one
+      let head = row.previousElementSibling;
+      while (head && !isSection(head)) head = head.previousElementSibling;
+      const under = head?.querySelector('[name="section"]').value.trim();
+      return `${t(base === "steps" ? "form.step" : "form.ingredient")} ${row.dataset.n}${under ? ` (${under})` : ""}`;
+    }
     return t(`label.${base}`);
   };
   const clearErrors = () => {
@@ -154,15 +187,15 @@ export function init({ signal, data }) {
         tone: toneOf(cats[0]),
         minutes: Number(d.minutes) || "–",
         kcal: d.kcal ? Number(d.kcal) : null,
-        ingredientCount: d.ingredients.filter((i) => i.name.trim()).length,
+        ingredientCount: d.ingredients.filter((i) => i.name?.trim()).length,
         cats,
         rating: null,
         promo: place() || null,
         photo: photoURL ?? old,
       };
       preview.innerHTML = recipeCard(fake, { lazy: false });
-      const ings = d.ingredients.filter((i) => i.name.trim()).length;
-      const steps = d.steps.filter((s) => s.trim()).length;
+      const ings = d.ingredients.filter((i) => i.name?.trim()).length;
+      const steps = d.steps.filter((s) => typeof s === "string" && s.trim()).length;
       const items = [
         [Boolean(d.title.trim()), t("label.title"), d.title.trim() || "—"],
         [photo ? true : null, t("label.photo"), photo ? t("ready.yes") : t("form.optional")],
@@ -201,14 +234,27 @@ export function init({ signal, data }) {
     for (const name of ["title", "about", "minutes", "servings", "kcal"]) if (d[name] != null) field(name).value = d[name];
     for (const c of form.querySelectorAll('[name="cats"]')) c.checked = (d.cats ?? []).includes(c.value);
     for (const kind of ["ingredients", "steps"]) {
-      const list = (d[kind] ?? []).filter((v) => (kind === "steps" ? String(v).trim() : v?.name?.trim() || v?.amount));
+      const heading = (v) => v != null && typeof v === "object" && "heading" in v;
+      const list = (d[kind] ?? []).filter((v) => (heading(v) ? String(v.heading ?? "").trim() : kind === "steps" ? String(v).trim() : v?.name?.trim() || v?.amount));
       lists[kind].innerHTML = "";
+      for (const v of list) heading(v) ? addSection(kind, v.heading) : addRow(kind, v);
+      // at least 3 ingredient rows and 2 step rows to type into
       const start = kind === "ingredients" ? 3 : 2;
-      for (let i = 0; i < Math.max(list.length, start); i++) addRow(kind, list[i]);
+      for (let i = items(kind).length; i < start; i++) addRow(kind);
     }
   };
   if (edit) {
     // in the language on screen (the other side is a translation; saving translates again — backend/translate.js)
+    // the rows back in the form's shape: a { heading } before the first row of every subtitle
+    const withHeadings = (list, row) => {
+      let was = null;
+      return list.flatMap((x) => {
+        const now = x.section ? tr(x.section) : null;
+        const out = now !== was ? [{ heading: now ?? "" }, row(x)] : [row(x)];
+        was = now;
+        return out;
+      });
+    };
     fill({
       title: tr(edit.title),
       about: edit.about ? tr(edit.about) : "",
@@ -216,8 +262,8 @@ export function init({ signal, data }) {
       servings: edit.servings,
       kcal: edit.kcal ?? "",
       cats: edit.cats,
-      ingredients: edit.ingredients.map((i) => ({ amount: i.amount ?? "", unit: i.unit ?? "", name: tr(i.name) })),
-      steps: edit.steps.map(tr),
+      ingredients: withHeadings(edit.ingredients, (i) => ({ amount: i.amount ?? "", unit: i.unit ?? "", name: tr(i.name) })),
+      steps: withHeadings(edit.steps, tr),
     });
   } else {
     try {
@@ -279,7 +325,23 @@ export function init({ signal, data }) {
     if (add) {
       const kind = add.dataset.add;
       const max = LIMITS[kind][1];
-      if (rows(kind).length < max) addRow(kind, undefined, true);
+      if (items(kind).length < max) addRow(kind, undefined, true);
+      return;
+    }
+    const addSub = e.target.closest("[data-add-section]");
+    if (addSub) {
+      const kind = addSub.dataset.addSection;
+      if (rows(kind).filter(isSection).length >= LIMITS.sections) return toast(t("err.sections").replace("{max}", LIMITS.sections), { icon: "alert", muted: true });
+      const first = !rows(kind).some(isSection);
+      const written = items(kind).some((r) => [...r.querySelectorAll("input:not([type=hidden]), textarea")].some((el) => el.value.trim()));
+      if (first && written) addSection(kind, "", { focus: true, top: true });
+      else {
+        const head = addSection(kind);
+        addRow(kind, undefined, false, head);
+        head.querySelector("input").focus();
+      }
+      saveDraft();
+      refresh();
       return;
     }
     const remove = e.target.closest("[data-remove]");
@@ -295,6 +357,17 @@ export function init({ signal, data }) {
       if (tried) showErrors(check());
     }
   });
+  // Enter in a subtitle goes to the row under it (a new one when there is none)
+  for (const kind of ["ingredients", "steps"]) {
+    lists[kind].addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || !e.target.matches('[name="section"]')) return;
+      e.preventDefault();
+      const head = e.target.closest("[data-row]");
+      const next = head.nextElementSibling;
+      if (next && !isSection(next)) next.querySelector("input, textarea").focus();
+      else addRow(kind, undefined, true, head);
+    });
+  }
   // Enter in the last ingredient name adds a new row instead of sending the form
   lists.ingredients.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || !e.target.matches('[name="ingredient"]')) return;
