@@ -39,11 +39,18 @@ export const stepRow = (n, value = "") => html`
   <p class="field__error row__error" hidden></p>
 </li>`;
 
-// a subtitle inside the ingredients or the steps ("Filling", "Dipping sauce"): the rows below it belong to it
+// a subtitle inside the ingredients or the steps ("Filling", "Dipping sauce"): the rows below it belong to it.
+// It can be moved: dragged by its handle, with the arrow buttons, or Alt+↑/↓ while typing in it.
 export const sectionRow = (kind, value = "") => html`
 <li class="row row--section" data-row data-section>
-  <span class="row__mark" aria-hidden="true">${icon("subtitle")}</span>
-  <input class="input row__section" name="section" autocomplete="off" maxlength="${LIMITS.section[1]}" placeholder="${t(`form.sectionPlaceholder.${kind}`)}" aria-label="${t("form.section")}" value="${value}">
+  <span class="row__grip" data-grip aria-hidden="true" title="${t("form.drag")}">${icon("grip")}</span>
+  <span class="row__field">
+    <input class="input row__section" name="section" autocomplete="off" maxlength="${LIMITS.section[1]}" placeholder="${t(`form.sectionPlaceholder.${kind}`)}" aria-label="${t("form.section")}" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" value="${value}">
+    <span class="row__moves">
+      <button class="icon-btn row__move" type="button" data-move="-1" aria-label="${t("form.moveUp")}" title="${t("form.moveUp")}">${icon("chevronUp")}</button>
+      <button class="icon-btn row__move" type="button" data-move="1" aria-label="${t("form.moveDown")}" title="${t("form.moveDown")}">${icon("chevronDown")}</button>
+    </span>
+  </span>
   <button class="icon-btn row__remove" type="button" data-remove aria-label="${t("form.removeSection")}">${icon("close")}</button>
   <p class="field__error row__error" hidden></p>
 </li>`;

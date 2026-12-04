@@ -932,9 +932,23 @@
   .row__remove:disabled { opacity: 0.3; cursor: not-allowed; background: transparent; }
   .row__error { grid-column: 1 / -1; }
   /* a subtitle row: the same height as the rows it heads, set in the small caps the recipe page uses */
-  .row--section { grid-template-columns: auto minmax(0, 1fr) auto; margin-top: 0.6rem; }
+  .row--section { grid-template-columns: auto minmax(0, 1fr) auto; margin-top: 0.6rem; border-radius: var(--radius-btn); transition: box-shadow var(--duration-2), background var(--duration-2); }
   .row--section:first-child { margin-top: 0; }
-  .row__mark { display: grid; place-items: center; width: 2.4rem; height: 3rem; color: var(--text-accent-color); }
+  /* moving a subtitle: the handle to drag by, the ↑/↓ buttons, and how the row looks while it moves */
+  .row__grip { display: grid; place-items: center; width: 2.4rem; height: 3rem; border-radius: var(--radius-btn); color: var(--text-accent-color); cursor: grab; touch-action: none; user-select: none; }
+  .row__grip:hover { background: var(--action-hover-bg); }
+  .row__grip .icon { stroke-width: 3.2; }
+  /* the ↑/↓ buttons sit inside the right end of the subtitle box, so it lines up with the rows around it */
+  .row__field { position: relative; min-width: 0; }
+  .row__field .row__section { padding-right: 5.2rem; }
+  .row__moves { position: absolute; top: 0.25rem; right: 0.3rem; display: flex; gap: 0.1rem; }
+  .row__move { width: 2.3rem; height: 2.5rem; background: transparent; border-color: transparent; backdrop-filter: none; color: var(--text-muted-color); }
+  .row__move:hover { color: var(--text-accent-color); }
+  .row__move:disabled { opacity: 0.25; cursor: default; background: transparent; }
+  .row--section.is-dragging { position: relative; z-index: 2; background: var(--surface-solid); box-shadow: 0 16px 32px -14px rgb(60 30 10 / 0.45), 0 0 0 2px var(--orange-500); }
+  .row--section.is-dragging .row__grip { cursor: grabbing; }
+  .row--section.is-moved { animation: row-moved 0.7s var(--ease-out); }
+  @keyframes row-moved { from { background: color-mix(in srgb, var(--orange-500) 22%, transparent); } }
   .row__section { border-style: dashed; background: transparent; color: var(--text-accent-color); font-size: 0.85rem; font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; }
   .row__section::placeholder { font-weight: 650; letter-spacing: 0; text-transform: none; }
   .rows__add { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -1357,7 +1371,9 @@
     .row:not(.row--step, .row--section) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; padding-bottom: 0.55rem; border-bottom: 1px dashed var(--surface-border); }
     .row__name { grid-column: 1 / 3; grid-row: 2; }
     .row:not(.row--step, .row--section) .row__remove { grid-column: 3; grid-row: 1 / 3; align-self: center; }
-    .row__mark { width: 1.6rem; }
+    .row__grip { width: 1.8rem; }
+    .row__move { width: 2rem; }
+    .row__field .row__section { padding-right: 4.6rem; }
     .row--step { grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.3rem; }
     .row__num { width: 1.6rem; }
     .pick-grid { display: flex; flex-wrap: wrap; gap: 0.35rem; } /* the same compact chips as the category row */

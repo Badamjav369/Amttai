@@ -3,7 +3,8 @@
 //   · what you type is kept as a draft in this browser (not the photo), so a reload or a closed tab loses nothing (silently)
 //   · a chosen photo is cropped in a small window first; only the cropped picture is kept and sent
 //   · ingredients and steps can have subtitles ("Filling", "Dipping sauce"): a subtitle row heads the rows below it;
-//     it is sent as { heading } in its place in the list, and step numbers start again at 1 under each one
+//     it is sent as { heading } in its place in the list, and step numbers start again at 1 under each one.
+//     A subtitle can be moved: dragged by its handle, with its ↑/↓ buttons, or Alt+↑/↓ while typing in it.
 //   · the card preview and the ✓/× list follow every key press
 //   · on send, the same rules as the server (core/recipe-rules.js) mark every field that needs fixing, with a
 //     list at the top that links to each; after that first try the marks update as you fix them
@@ -72,7 +73,12 @@ export function init({ signal, data }) {
     const only = items(kind).length === 1;
     rows(kind).forEach((row, i) => {
       row.querySelector("input, textarea").id = `f-${kind}-${i}`;
-      if (isSection(row)) return void (n = 0);
+      if (isSection(row)) {
+        const [up, down] = row.querySelectorAll("[data-move]");
+        up.disabled = !row.previousElementSibling;
+        down.disabled = !row.nextElementSibling;
+        return void (n = 0);
+      }
       n += 1;
       row.dataset.n = n;
       const num = row.querySelector(".row__num");
@@ -311,6 +317,79 @@ export function init({ signal, data }) {
   });
   drop.addEventListener("dragenter", () => drop.classList.add("is-over"));
   for (const name of ["dragleave", "drop"]) drop.addEventListener(name, () => drop.classList.remove("is-over"));
+
+  // ---------- moving a subtitle ----------
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  // after any move: numbers, the draft, the preview and (after a first try) the error marks follow
+  const moved = (kind, row) => {
+    renumber(kind);
+    saveDraft();
+    refresh();
+    if (tried) showErrors(check());
+    if (!reduce.matches) {
+      row.classList.remove("is-moved");
+      void row.offsetWidth; // restart the flash
+      row.classList.add("is-moved");
+    }
+  };
+  // one row up (-1) or down (1), past whatever is there; false at either end
+  const move = (row, dir) => {
+    const other = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (!other) return false;
+    if (dir < 0) other.before(row);
+    else other.after(row);
+    moved(row.parentElement.dataset.rows, row);
+    return true;
+  };
+  form.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-move]");
+    if (!btn) return;
+    const row = btn.closest("[data-row]");
+    move(row, Number(btn.dataset.move));
+    // moving a node out of the page takes its focus away: give it back (to the other arrow at the end of the list)
+    (btn.disabled ? row.querySelector(`[data-move]:not([data-move="${btn.dataset.move}"])`) : btn).focus();
+  });
+  form.addEventListener("keydown", (e) => {
+    if (!e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key) || !e.target.matches('[name="section"]')) return;
+    e.preventDefault();
+    const at = e.target.selectionStart;
+    if (move(e.target.closest("[data-row]"), e.key === "ArrowUp" ? -1 : 1)) {
+      e.target.focus();
+      e.target.setSelectionRange(at, at);
+    }
+  });
+  // Dragging by the handle (mouse or finger). The row moves in the list as the pointer passes the middle of another
+  // row; positions are read only while dragging. Near the top or bottom of the window the page scrolls along.
+  form.addEventListener("pointerdown", (e) => {
+    const grip = e.target.closest("[data-grip]");
+    if (!grip || e.button !== 0) return;
+    e.preventDefault();
+    const row = grip.closest("[data-row]");
+    const list = row.parentElement;
+    const start = [...list.children].indexOf(row);
+    row.classList.add("is-dragging");
+    // listened for on the window, not the handle: moving the row in the page would make the handle lose the pointer
+    const id = e.pointerId;
+    const onMove = (ev) => {
+      if (ev.pointerId !== id) return;
+      const y = ev.clientY;
+      if (y < 70) scrollBy(0, -12);
+      else if (y > innerHeight - 70) scrollBy(0, 12);
+      const before = [...list.children].find((r) => r !== row && y < r.getBoundingClientRect().top + r.offsetHeight / 2) ?? null;
+      if (before !== row.nextElementSibling) list.insertBefore(row, before);
+    };
+    const stop = new AbortController();
+    const onEnd = (ev) => {
+      if (ev.pointerId !== id) return;
+      stop.abort();
+      row.classList.remove("is-dragging");
+      if ([...list.children].indexOf(row) !== start) moved(list.dataset.rows, row);
+    };
+    const opts = { signal: AbortSignal.any([stop.signal, signal]) }; // leaving the page ends it too
+    addEventListener("pointermove", onMove, opts);
+    addEventListener("pointerup", onEnd, opts);
+    addEventListener("pointercancel", onEnd, opts);
+  });
 
   // ---------- typing, rows ----------
   form.addEventListener("input", (e) => {
