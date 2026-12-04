@@ -6,8 +6,8 @@
 // Running it again replaces what an earlier run made (people by email, recipes by id, and any test account left from an
 // older run: emails at amttai.test); accounts and recipes of real people are left alone — only their
 // ratings and saves of the test recipes go with those recipes.
-//   npm run seed -- --owner <email>   that existing account also gets the top set (scripts/showcase.mjs OWNER: every
-//                                     achievement at its top, the top rank); its password and own recipes stay as they are
+//   npm run seed -- --owner <email>   that existing account also gets first place (scripts/showcase.mjs OWNER:
+//                                     Хан боргоцой, the most followers); its password and own recipes stay as they are
 import { readFile } from "node:fs/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { hashPassword } from "../backend/auth.js";
@@ -37,8 +37,9 @@ export async function seed(env, { owner = null } = {}) {
   const ids = recipes.map((r) => r.id);
   const emails = users.map((u) => u.email);
 
-  // 1. clear an earlier run: its recipes, the recipes of every test account, then the test accounts
-  const mine = `id IN (${marks(ids)}) OR user_id IN (SELECT id FROM users WHERE ${TEST_EMAILS})`;
+  // 1. clear an earlier run: its recipes, the recipes of every test account (and the owner's test recipes, which an
+  // older run may have made more of), then the test accounts
+  const mine = `id IN (${marks(ids)}) OR user_id IN (SELECT id FROM users WHERE ${TEST_EMAILS}) OR id GLOB '*-owner-[0-9]*'`;
   if (env.MEDIA) {
     const old = await db.prepare(`SELECT media_key FROM recipes WHERE (${mine}) AND media_key IS NOT NULL`).bind(...ids).all();
     await Promise.all(old.results.map((r) => env.MEDIA.delete(r.media_key)));
@@ -104,7 +105,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const owner = at > 0 ? process.argv[at + 1] : null;
   const r = await seed(env, { owner });
   console.log(`Test data: ${r.recipes} recipes, ${r.users} people, ${r.ratings} ratings, ${r.saved} saved, ${r.follows} follows.`);
-  console.log("For every rank: mango@, grape@, cherry@, strawberry@, seed@ and mixed@amttai.test.");
-  if (owner) console.log(r.owner ? `${r.owner} (${owner}) has the top set: every achievement at its top, Хан боргоцой.` : `No account with the email ${owner}.`);
+  console.log("For every rank: pineapple@ (pineapple2–4@), mango@, grape@, cherry@, strawberry@, seed@ and mixed@amttai.test.");
+  if (owner) console.log(r.owner ? `${r.owner} (${owner}) has first place: Хан боргоцой, the most followers.` : `No account with the email ${owner}.`);
   console.log(`Sign in as <name>@amttai.test (db/seed/users.json) with the password ${r.password}`);
 }
