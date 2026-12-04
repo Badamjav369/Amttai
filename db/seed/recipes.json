@@ -2,6 +2,7 @@
  {
   "id": "chicken-black-bean-bowl",
   "title": {"mn": "Тахиа, хар буурцагтай боул", "en": "Chicken and black bean bowl"},
+  "about": {"mn": "Уураг, эслэгээр баялаг, цадигтай өдрийн хоол. Хар буурцаг удаан цадигтай байлгаж, тахианы цээж өөх багатай уураг өгнө. Лаймын шүүс бүх амтыг сэргээнэ.", "en": "A filling lunch full of protein and fibre. Black beans keep you full for hours, chicken breast brings lean protein, and lime wakes every taste up."},
   "author": "oyunaa",
   "tone": "sage",
   "minutes": 35,
@@ -33,6 +34,7 @@
  {
   "id": "egg-ramen",
   "title": {"mn": "Өндөгтэй рамен", "en": "Egg ramen"},
+  "about": {"mn": "15 минутад бэлэн болох халуун, тайвшруулам шөл. Өндөг уураг нэмж, гүнжидийн тос анхилуун үнэр өгнө. Завгүй оройд яг тохирно.", "en": "A hot, comforting bowl ready in 15 minutes. The egg adds protein and sesame oil a rich, nutty smell. Just right for a busy evening."},
   "author": "zolzaya",
   "tone": "butter",
   "minutes": 15,
@@ -62,6 +64,7 @@
  {
   "id": "mushroom-soup",
   "title": {"mn": "Мөөгтэй шөл", "en": "Mushroom soup"},
+  "about": {"mn": "Зөөлөн, цөцгийтэй, мөөгний гүн амттай шөл. Мөөг илчлэг багатай ч цадигтай, B витамин агуулдаг. Хүйтэн өдөр дулаацуулна.", "en": "A smooth, creamy soup with a deep mushroom taste. Mushrooms are low in calories yet filling and bring B vitamins. Warms you up on a cold day."},
   "author": "ganzorig",
   "tone": "sky",
   "minutes": 25,
@@ -92,6 +95,7 @@
  {
   "id": "strawberry-mochi-donut",
   "title": {"mn": "Гүзээлзгэнэтэй моти пончик", "en": "Strawberry mochi donut"},
+  "about": {"mn": "Гаднаа шаржигнуур, дотроо зуурамтгай моти пончик. Шинэхэн гүзээлзгэнэ, хөөс цөцгий хоёр хөнгөн, сэрүүн амт өгнө. Баярын ширээнд гоё.", "en": "Crisp outside, chewy inside mochi doughnuts. Fresh strawberries and whipped cream keep them light. Lovely for a party table."},
   "author": "ankhbayar",
   "tone": "berry",
   "minutes": 45,
@@ -122,6 +126,7 @@
  {
   "id": "chicken-noodle-soup",
   "title": {"mn": "Тахианы махтай гоймонтой шөл", "en": "Chicken noodle soup"},
+  "about": {"mn": "Ханиад хүрсэн үед ч, ядарсан оройд ч тохирох гэрийн шөл. Халуун шөл биеийг дулаацуулж, шингэн нөхөхөд тусална. Тахианы мах уураг өгнө.", "en": "The soup for a cold or a tired evening. The warm broth heats you up and helps you drink enough, while chicken adds protein."},
   "author": "zolzaya",
   "tone": "butter",
   "minutes": 30,
@@ -153,6 +158,7 @@
  {
   "id": "celery-juice",
   "title": {"mn": "Цэлгэр ногоон шүүс", "en": "Green celery juice"},
+  "about": {"mn": "Өглөөг сэргээх хөнгөн ногоон шүүс. Илчлэг маш бага, кали, C витамин агуулна. Нимбэг, ногоон алим хоёр амтыг зөөлрүүлнэ.", "en": "A light green juice to start the morning. Very low in calories, with potassium and vitamin C. Lemon and green apple soften the taste."},
   "author": "nomin",
   "tone": "sage",
   "minutes": 5,
@@ -180,6 +186,7 @@
  {
   "id": "vanilla-mille-feuille",
   "title": {"mn": "Ванильтай милфей", "en": "Vanilla mille-feuille"},
+  "about": {"mn": "Давхар давхар шаржигнуур зуурмаг, ванилийн зөөлөн кремтэй франц амттан. Хийхэд цаг ордог ч онцгой өдөр ширээгээ чимэхэд үнэ цэнэтэй.", "en": "A French pastry of crisp, flaky layers and soft vanilla cream. It takes time, but it is worth it for a special day."},
   "author": "bolormaa",
   "tone": "butter",
   "minutes": 90,
@@ -212,6 +219,7 @@
   "id": "pan-pizza",
   "promo": "vip",
   "title": {"mn": "Тавган пицца", "en": "Pan pizza"},
+  "about": {"mn": "Хайруулын тавган дээр жигнэх зузаан ёроолтой пицца. Ёроол нь шаржигнуур, бяслаг нь сунадаг. Гэр бүлээрээ оройн хоолонд идэхэд яг тохирно.", "en": "Thick pizza baked in a pan, with a crisp base and stretchy cheese. Great for a family dinner."},
   "author": "ganzorig",
   "tone": "butter",
   "minutes": 30,
@@ -242,6 +250,7 @@
  {
   "id": "mug-cake",
   "title": {"mn": "Аяганы шоколадтай бялуу", "en": "Chocolate mug cake"},
+  "about": {"mn": "5 минутад аяганд хийх шоколадтай бялуу. Чихэрлэг юм идмээр санагдсан үед нэг хүнд яг тохирох хэмжээтэй.", "en": "A chocolate cake made in a mug in 5 minutes. Just the right size for one when you want something sweet."},
   "author": "nomin",
   "tone": "berry",
   "minutes": 5,
@@ -272,6 +281,7 @@
  {
   "id": "one-pan-chicken-rice",
   "title": {"mn": "Тахианы гуяатай будаа", "en": "One-pan chicken and rice"},
+  "about": {"mn": "Ганц тогоонд хийх цадигтай оройн хоол. Будаа тахианы шөлийг шингээж, амт нь гүнзгий болно. Угаах аяга таваг цөөхөн.", "en": "A filling dinner cooked in one pan. The rice soaks up the chicken stock for a deep taste, and there is little washing up."},
   "author": "munkhjin",
   "tone": "peach",
   "minutes": 50,
@@ -303,6 +313,7 @@
  {
   "id": "orange-juice",
   "title": {"mn": "Шинэхэн жүржийн шүүс", "en": "Fresh orange juice"},
+  "about": {"mn": "Шинээр шахсан жүржийн шүүс C витаминаар баялаг. Зөгийн бал, гаа хоёр сэрүүн амт нэмнэ. Өглөөний цайтай уухад гоё.", "en": "Fresh-squeezed orange juice, rich in vitamin C. Honey and mint add a fresh touch. Lovely with breakfast."},
   "author": "oyunaa",
   "tone": "butter",
   "minutes": 5,
@@ -329,6 +340,7 @@
   "id": "spicy-tofu",
   "promo": "vip",
   "title": {"mn": "Халуун ногоотой тофу", "en": "Spicy tofu"},
+  "about": {"mn": "Махгүй ч уургаар баялаг, халуун ногоотой тофу. 15 минутад бэлэн болно. Будаатай идэхэд хөнгөн атлаа цадигтай өдрийн хоол болно.", "en": "Meat-free yet high in protein, this spicy tofu is ready in 15 minutes. With rice it makes a light, filling lunch."},
   "author": "temuulen",
   "tone": "sage",
   "minutes": 15,
@@ -360,6 +372,7 @@
  {
   "id": "grilled-chicken-pumpkin-bowl",
   "title": {"mn": "Шарсан тахиа, хулууны боул", "en": "Grilled chicken and squash bowl"},
+  "about": {"mn": "Шарсан тахиа, амтлаг хулуу, булгуртай тэнцвэртэй боул. Хулуу A витамин, булгур эслэг өгнө. Оройн хоолонд хөнгөн атлаа цадигтай.", "en": "A balanced bowl of grilled chicken, sweet pumpkin and bulgur. Pumpkin brings vitamin A and bulgur fibre. Light yet filling for dinner."},
   "author": "bolormaa",
   "tone": "berry",
   "minutes": 40,
@@ -391,6 +404,7 @@
  {
   "id": "carrot-soup",
   "title": {"mn": "Лууванны зөөлөн шөл", "en": "Creamy carrot soup"},
+  "about": {"mn": "Цагаан гаатай, зөөлөн, тод өнгөтэй лууванны шөл. Лууван A витаминаар баялаг, цагаан гаа биеийг дулаацуулна. Хүүхдүүдэд ч таалагдана.", "en": "A smooth, bright carrot soup with ginger. Carrots are rich in vitamin A and ginger warms you up. Kids like it too."},
   "author": "ganzorig",
   "tone": "peach",
   "minutes": 25,
@@ -421,6 +435,7 @@
  {
   "id": "tomato-soup",
   "title": {"mn": "Улаан лолийн шөл", "en": "Tomato soup"},
+  "about": {"mn": "Базиликийн үнэртэй, исгэлэн амттай улаан лолийн шөл. Улаан лоль ликопен, C витамин агуулдаг. Шарсан талхтай идэхэд хамгийн амттай.", "en": "A tangy tomato soup with the smell of basil. Tomatoes bring lycopene and vitamin C. Best with toasted bread."},
   "author": "nomin",
   "tone": "berry",
   "minutes": 25,
@@ -452,6 +467,7 @@
  {
   "id": "chicken-bean-salad",
   "title": {"mn": "Тахианы махтай шошны салат", "en": "Chicken and bean salad"},
+  "about": {"mn": "Уураг, эслэгээр баялаг, сэрүүн амттай салат. Улаан шош удаан цадигтай байлгаж, тараг, лайм хоёр хөнгөн соус болно. Ажилдаа авч явахад тохиромжтой.", "en": "A fresh salad full of protein and fibre. Red beans keep you full, and yogurt with lime makes a light dressing. Easy to take to work."},
   "author": "ankhbayar",
   "tone": "sage",
   "minutes": 25,
@@ -483,6 +499,7 @@
  {
   "id": "potato-soup",
   "title": {"mn": "Төмс луувантай шөл", "en": "Potato and carrot soup"},
+  "about": {"mn": "Төмс, лууван, вандуйтай энгийн гэрийн шөл. Цөөн орцтой, хямд, хүн бүрт таалагдана. Хүйтэн өдрийн оройн хоолонд яг тохирно.", "en": "A simple homemade soup with potatoes, carrots and peas. Few ingredients, low cost, and everyone likes it. Just right for a cold evening."},
   "author": "munkhjin",
   "tone": "sky",
   "minutes": 25,
@@ -515,6 +532,7 @@
   "id": "khuushuur",
   "promo": "vip",
   "title": {"mn": "Хуушуур", "en": "Khuushuur"},
+  "about": {"mn": "Монгол хүн бүрийн дуртай, шүүслэг махтай шарсан хуушуур. Наадам, баяраар заавал хийдэг. Халуунаар нь даршилсан ногоотой идээрэй.", "en": "Juicy fried meat pastries every Mongolian loves. A must for Naadam and holidays. Eat them hot with pickled vegetables."},
   "author": "ankhbayar",
   "tone": "peach",
   "minutes": 30,
@@ -545,6 +563,7 @@
  {
   "id": "waffles",
   "title": {"mn": "Цөцгийн тостой вафль", "en": "Waffles with butter and syrup"},
+  "about": {"mn": "Гаднаа шаржигнуур, дотроо зөөлөн цөцгийн тостой вафль. Зөгийн бал эсвэл жимстэй идэхэд амралтын өдрийн өглөө баяр шиг болно.", "en": "Butter waffles, crisp outside and soft inside. With honey or fruit they make a weekend breakfast feel special."},
   "author": "temuulen",
   "tone": "butter",
   "minutes": 25,
@@ -575,6 +594,7 @@
   "id": "buuz",
   "promo": "vip",
   "title": {"mn": "Бууз", "en": "Buuz"},
+  "about": {"mn": "Цагаан сар, баяр ёслолоор заавал хийдэг уураар жигнэсэн бууз. Шүүслэг махан дүүргэлт, нимгэн хальстай. Гэр бүлээрээ хамт чимхэхэд хөгжилтэй.", "en": "Steamed dumplings made for Tsagaan Sar and every celebration. A juicy meat filling in a thin wrapper. Fun to fold together as a family."},
   "author": "bolormaa",
   "tone": "lavender",
   "minutes": 30,
@@ -604,6 +624,7 @@
  {
   "id": "grilled-chicken",
   "title": {"mn": "Шарсан тахианы цээж", "en": "Grilled chicken breast"},
+  "about": {"mn": "Сармис, паприкатай шүүслэг шарсан тахианы цээж. Өөх багатай, уураг ихтэй тул спортоор хичээллэдэг хүнд тохиромжтой.", "en": "Juicy grilled chicken breast with garlic and paprika. Low in fat and high in protein, it suits anyone who trains."},
   "author": "oyunaa",
   "tone": "peach",
   "minutes": 30,
@@ -633,6 +654,7 @@
   "id": "cheeseburger",
   "promo": "spotlight",
   "title": {"mn": "Хурдан чийзбургер", "en": "Quick cheeseburger"},
+  "about": {"mn": "30 минутад гэртээ хийх шүүслэг чийзбургер. Гадуур захиалснаас хямд, орцоо өөрөө сонгоно. Амралтын өдрийн оройд гоё.", "en": "A juicy cheeseburger made at home in 30 minutes. Cheaper than takeaway, and you choose what goes in. Great for a weekend night."},
   "author": "temuulen",
   "tone": "butter",
   "minutes": 30,

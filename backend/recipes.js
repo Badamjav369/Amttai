@@ -47,6 +47,7 @@ export function toRecipe(row, { cats, ingredients, steps = null }) {
     createdAt: row.created_at,
   };
   if (steps) {
+    recipe.about = row.about_mn ? { mn: row.about_mn, en: row.about_en } : null; // the cook's short word about the dish, or null
     recipe.ingredients = ingredients.map((i) => ({ amount: i.amount, unit: i.unit, name: { mn: i.name_mn, en: i.name_en } }));
     recipe.steps = steps.map((s) => ({ mn: s.text_mn, en: s.text_en }));
   } else {
@@ -97,7 +98,7 @@ export async function recipesBy(env, userId) {
 // one recipe with everything it holds, or null
 async function loadRecipe(env, id) {
   const [recipe, cats, ingredients, steps] = await env.DB.batch([
-    env.DB.prepare(`SELECT ${COLUMNS} FROM recipes WHERE id = ?`).bind(id),
+    env.DB.prepare(`SELECT ${COLUMNS}, about_mn, about_en FROM recipes WHERE id = ?`).bind(id),
     env.DB.prepare("SELECT category_id FROM recipe_categories WHERE recipe_id = ? ORDER BY position").bind(id),
     env.DB.prepare("SELECT amount, unit, name_mn, name_en FROM ingredients WHERE recipe_id = ? ORDER BY position").bind(id),
     env.DB.prepare("SELECT text_mn, text_en FROM steps WHERE recipe_id = ? ORDER BY position").bind(id),
@@ -187,10 +188,10 @@ export async function createRecipe(request, env, ctx) {
     await db.batch([
       db
         .prepare(
-          `INSERT INTO recipes (id, user_id, title_mn, title_en, author, tone, minutes, servings, kcal, photo, media_key)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO recipes (id, user_id, title_mn, title_en, about_mn, about_en, author, tone, minutes, servings, kcal, photo, media_key)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
-        .bind(id, user.id, r.title, r.title, user.name, toneOf(r.cats[0]), r.minutes, r.servings, r.kcal, mediaKey ? MEDIA_PREFIX + mediaKey : null, mediaKey),
+        .bind(id, user.id, r.title, r.title, r.about, r.about, user.name, toneOf(r.cats[0]), r.minutes, r.servings, r.kcal, mediaKey ? MEDIA_PREFIX + mediaKey : null, mediaKey),
       ...partsOf(db, id, r),
     ]);
     ctx.waitUntil(translateRecipe(env, id)); // the other language, after the answer
@@ -222,8 +223,8 @@ export async function updateRecipe(request, env, ctx, id) {
   try {
     await db.batch([
       db
-        .prepare(`UPDATE recipes SET title_mn = ?, title_en = ?, tone = ?, minutes = ?, servings = ?, kcal = ?${photo} WHERE id = ?`)
-        .bind(r.title, r.title, toneOf(r.cats[0]), r.minutes, r.servings, r.kcal, ...(bytes ? [MEDIA_PREFIX + mediaKey, mediaKey] : []), id),
+        .prepare(`UPDATE recipes SET title_mn = ?, title_en = ?, about_mn = ?, about_en = ?, tone = ?, minutes = ?, servings = ?, kcal = ?${photo} WHERE id = ?`)
+        .bind(r.title, r.title, r.about, r.about, toneOf(r.cats[0]), r.minutes, r.servings, r.kcal, ...(bytes ? [MEDIA_PREFIX + mediaKey, mediaKey] : []), id),
       db.prepare("DELETE FROM recipe_categories WHERE recipe_id = ?").bind(id),
       db.prepare("DELETE FROM ingredients WHERE recipe_id = ?").bind(id),
       db.prepare("DELETE FROM steps WHERE recipe_id = ?").bind(id),

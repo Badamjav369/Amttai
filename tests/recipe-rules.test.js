@@ -26,6 +26,14 @@ test("a good recipe is cleaned up", () => {
   assert.deepEqual(r.value.steps, ["Махаа буцалгана.", "Ногоогоо хийнэ."]);
 });
 
+test("the short word about the dish is optional, cleaned up, and kept short", () => {
+  assert.equal(validateRecipe(good()).value.about, null);
+  assert.equal(validateRecipe({ ...good(), about: "   " }).value.about, null);
+  assert.equal(validateRecipe({ ...good(), about: "  Хүйтэн   өдөр  дулаацуулна. " }).value.about, "Хүйтэн өдөр дулаацуулна.");
+  assert.equal(validateRecipe({ ...good(), about: "Амттай" }).errors.about, "too_short");
+  assert.equal(validateRecipe({ ...good(), about: "а".repeat(LIMITS.about[1] + 1) }).errors.about, "too_long");
+});
+
 test("every broken field gets its own code", () => {
   const r = validateRecipe({ title: "ab", minutes: "0", servings: "2.5", cats: ["all"], ingredients: [{ amount: "-1", name: "x" }], steps: ["ok"] });
   assert.equal(r.ok, false);

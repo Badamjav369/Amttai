@@ -42,6 +42,31 @@ test("an answer that does not fit the recipe is not used", () => {
   assert.equal(readAnswer('{"title":"","ingredients":["B"],"steps":["C"]}', data), null, "an empty text");
   assert.equal(readAnswer(`{"title":"${"x".repeat(121)}","ingredients":["B"],"steps":["C"]}`, data), null, "too long for its column");
   assert.equal(readAnswer("sorry", data), null);
+  const withAbout = { ...data, about: "d" };
+  assert.deepEqual(readAnswer('{"title":"A","about":"D","ingredients":["B"],"steps":["C"]}', withAbout), { title: "A", about: "D", ingredients: ["B"], steps: ["C"] });
+  assert.equal(readAnswer('{"title":"A","ingredients":["B"],"steps":["C"]}', withAbout), null, "the about missing");
+});
+
+test("the short word about the dish is kept, translated, changed and taken away with the recipe", async () => {
+  const AI = fakeAI((input) => {
+    const data = JSON.parse(input.messages[1].content);
+    return JSON.stringify({ title: "Mutton soup", ...(data.about && { about: `${data.about} (en)` }), ingredients: ["Mutton", "Potato"], steps: en.steps });
+  });
+  const env = newEnv({ AI });
+  const { cook, recipe } = await add(env, { ...mn, about: "Хүйтэн өдөр дулаацуулна." });
+  assert.match(AI.asked[0].input.messages[1].content, /"about":"Хүйтэн өдөр дулаацуулна."/);
+  assert.deepEqual(recipe.about, { mn: "Хүйтэн өдөр дулаацуулна.", en: "Хүйтэн өдөр дулаацуулна. (en)" });
+
+  const put = (data) => cook.call(`/api/recipes/${recipe.id}`, { method: "PUT", body: form(data) });
+  assert.equal((await put({ ...mn, about: "Гэр бүлээрээ иддэг шөл." })).status, 200);
+  await settle();
+  const changed = (await (await cook.call(`/api/recipes/${recipe.id}`)).json()).recipe;
+  assert.deepEqual(changed.about, { mn: "Гэр бүлээрээ иддэг шөл.", en: "Гэр бүлээрээ иддэг шөл. (en)" });
+
+  assert.equal((await put(mn)).status, 200);
+  await settle();
+  assert.equal((await (await cook.call(`/api/recipes/${recipe.id}`)).json()).recipe.about, null);
+  assert.equal(AI.asked.at(-1).input.messages[1].content.includes("about"), false, "nothing to translate");
 });
 
 test("a recipe written in Mongolian gets its English side", async () => {

@@ -19,14 +19,14 @@ import { MEDIA_PREFIX, newMediaKey, sniffImage } from "../backend/media.js";
 const DB = "amttai-db";
 const BUCKET = "amttai-media";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const MAX_EN = { title: 120, name: 80, step: 600 }; // the English columns' limits (db/migrations/0001_init.sql)
+const MAX_EN = { title: 120, about: 400, name: 80, step: 600 }; // the English columns' limits (db/migrations/0001_init.sql, 0014_about.sql)
 
 // a recipe from the file → the rows it becomes (the same tables and columns as backend/recipes.js createRecipe)
 export function rowsOf(r, user, { id, key, createdAt }) {
   return [
     [
-      "INSERT INTO recipes (id, user_id, author, title_mn, title_en, tone, minutes, servings, kcal, photo, media_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-      [id, user.id, user.name, r.title.mn, r.title.en, toneOf(r.cats[0]), r.minutes, r.servings, r.kcal ?? null, key ? MEDIA_PREFIX + key : null, key, createdAt],
+      "INSERT INTO recipes (id, user_id, author, title_mn, title_en, about_mn, about_en, tone, minutes, servings, kcal, photo, media_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      [id, user.id, user.name, r.title.mn, r.title.en, r.about?.mn ?? null, r.about?.en ?? null, toneOf(r.cats[0]), r.minutes, r.servings, r.kcal ?? null, key ? MEDIA_PREFIX + key : null, key, createdAt],
     ],
     ...r.cats.map((c, n) => ["INSERT INTO recipe_categories (recipe_id, category_id, position) VALUES (?, ?, ?)", [id, c, n]]),
     ...r.ingredients.map(([amount, unit, mn, en], n) => ["INSERT INTO ingredients (recipe_id, position, amount, unit, name_mn, name_en) VALUES (?, ?, ?, ?, ?, ?)", [id, n, amount, unit, mn, en]]),
@@ -38,6 +38,7 @@ export function rowsOf(r, user, { id, key, createdAt }) {
 export function problemsOf(r) {
   const check = validateRecipe({
     title: r.title?.mn,
+    about: r.about?.mn, // optional: { "mn": …, "en": … }
     minutes: r.minutes,
     servings: r.servings,
     kcal: r.kcal,
@@ -46,8 +47,8 @@ export function problemsOf(r) {
     steps: (r.steps ?? []).map(([mn]) => mn),
   });
   const errors = check.ok ? {} : { ...check.errors };
-  const en = [r.title?.en, ...(r.ingredients ?? []).map((i) => i[3]), ...(r.steps ?? []).map((s) => s[1])];
-  const limits = [MAX_EN.title, ...(r.ingredients ?? []).map(() => MAX_EN.name), ...(r.steps ?? []).map(() => MAX_EN.step)];
+  const en = [r.title?.en, ...(r.about?.mn ? [r.about.en] : []), ...(r.ingredients ?? []).map((i) => i[3]), ...(r.steps ?? []).map((s) => s[1])];
+  const limits = [MAX_EN.title, ...(r.about?.mn ? [MAX_EN.about] : []), ...(r.ingredients ?? []).map(() => MAX_EN.name), ...(r.steps ?? []).map(() => MAX_EN.step)];
   en.forEach((s, i) => {
     if (typeof s !== "string" || !s.trim() || [...s].length > limits[i]) errors[`en.${i}`] = "missing or too long";
   });

@@ -24,7 +24,7 @@ import { cropPhoto } from "../../components/crop-dialog.js";
 import { ingredientRow, stepRow } from "../../views/recipe-new.js";
 
 const DRAFT_KEY = "draft";
-const LIMIT_OF = { title: "title", minutes: "minutes", servings: "servings", kcal: "kcal", cats: "cats", ingredients: "ingredients", steps: "steps" };
+const LIMIT_OF = { title: "title", about: "about", minutes: "minutes", servings: "servings", kcal: "kcal", cats: "cats", ingredients: "ingredients", steps: "steps" };
 
 export function init({ signal, data }) {
   const edit = data?.edit ?? null;
@@ -51,6 +51,7 @@ export function init({ signal, data }) {
   const place = () => form.elements.plan?.value || ""; // "", "vip" or "spotlight" (only when adding)
   const collect = () => ({
     title: field("title").value,
+    about: field("about").value,
     minutes: field("minutes").value,
     servings: field("servings").value,
     kcal: field("kcal").value,
@@ -165,6 +166,7 @@ export function init({ signal, data }) {
       const items = [
         [Boolean(d.title.trim()), t("label.title"), d.title.trim() || "—"],
         [photo ? true : null, t("label.photo"), photo ? t("ready.yes") : t("form.optional")],
+        [d.about.trim() ? true : null, t("label.about"), d.about.trim() ? t("ready.yes") : t("form.optional")],
         [Boolean(d.minutes), t("label.minutes"), d.minutes ? `${d.minutes} ${t("unit.min")}` : "—"],
         [Boolean(d.servings), t("label.servings"), d.servings ? `${d.servings} ${t("unit.people")}` : "—"],
         [d.cats.length > 0 && d.cats.length <= LIMITS.cats[1], t("label.cats"), `${d.cats.length}/${LIMITS.cats[1]}`],
@@ -196,7 +198,7 @@ export function init({ signal, data }) {
     } catch {}
   };
   const fill = (d) => {
-    for (const name of ["title", "minutes", "servings", "kcal"]) if (d[name] != null) field(name).value = d[name];
+    for (const name of ["title", "about", "minutes", "servings", "kcal"]) if (d[name] != null) field(name).value = d[name];
     for (const c of form.querySelectorAll('[name="cats"]')) c.checked = (d.cats ?? []).includes(c.value);
     for (const kind of ["ingredients", "steps"]) {
       const list = (d[kind] ?? []).filter((v) => (kind === "steps" ? String(v).trim() : v?.name?.trim() || v?.amount));
@@ -209,6 +211,7 @@ export function init({ signal, data }) {
     // in the language on screen (the other side is a translation; saving translates again — backend/translate.js)
     fill({
       title: tr(edit.title),
+      about: edit.about ? tr(edit.about) : "",
       minutes: edit.minutes,
       servings: edit.servings,
       kcal: edit.kcal ?? "",
