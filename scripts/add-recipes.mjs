@@ -1,6 +1,7 @@
 // Your own recipes, with their photos, into the site under your account — in Mongolian and English as written in the
-// file, checked by the same rules as the add-recipe form. A recipe you already have (same Mongolian title) is skipped,
-// so it is safe to run again.
+// file, checked by the same rules as the add-recipe form. A recipe you already have (same Mongolian title) is not added
+// again, only its short word about the dish ("about") is filled in or changed when the file has a different one, so it
+// is safe to run again. At the end it names your recipes on that site that still have no "about".
 //   npm run add-recipes -- --email you@gmail.com                 the live site (Cloudflare D1 + R2, through wrangler)
 //   npm run add-recipes -- --email you@gmail.com --local         the local site (.data/; stop `npm run dev` first)
 //   --file Images/recipes.json   (default) the recipes; each "photo" is a file next to it
@@ -33,6 +34,9 @@ export function rowsOf(r, user, { id, key, createdAt }) {
     ...r.steps.map(([mn, en], n) => ["INSERT INTO steps (recipe_id, position, text_mn, text_en) VALUES (?, ?, ?, ?)", [id, n, mn, en]]),
   ];
 }
+
+// a recipe you already have: its short word about the dish, both languages
+export const aboutRow = (r, user) => ["UPDATE recipes SET about_mn = ?, about_en = ? WHERE user_id = ? AND title_mn = ?", [r.about.mn, r.about.en, user.id, r.title.mn]];
 
 // what is wrong with a recipe from the file, or null: the form's rules for the Mongolian side, lengths for the English
 export function problemsOf(r) {
@@ -116,14 +120,19 @@ async function main() {
 
   const [user] = await site.query("SELECT id, name FROM users WHERE email = ?", email);
   if (!user) throw new Error(`No account with ${email} on ${local ? "the local" : "the live"} site: sign in there once first`);
-  const have = new Set((await site.query("SELECT title_mn FROM recipes WHERE user_id = ?", user.id)).map((r) => r.title_mn));
+  const have = new Map((await site.query("SELECT title_mn, about_mn FROM recipes WHERE user_id = ?", user.id)).map((r) => [r.title_mn, r.about_mn]));
   console.log(`${user.name} (${email}) · ${local ? "local" : "live"} site`);
 
   let added = 0;
+  let changed = 0;
   const now = Date.now();
   for (const [n, r] of recipes.entries()) {
     if (have.has(r.title.mn)) {
-      console.log(`  = ${r.title.mn} (already there)`);
+      if (r.about?.mn && have.get(r.title.mn) !== r.about.mn) {
+        await site.write([aboutRow(r, user)]);
+        console.log(`  ~ ${r.title.mn} (about)`);
+        changed++;
+      } else console.log(`  = ${r.title.mn} (already there)`);
       continue;
     }
     const id = newRecipeId(r.title.en);
@@ -142,7 +151,9 @@ async function main() {
     console.log(`  + ${r.title.mn}  →  /recipe/${id}`);
     added++;
   }
-  console.log(`Done: ${added} added, ${recipes.length - added} already there.`);
+  console.log(`Done: ${added} added, ${changed} about changed, ${recipes.length - added - changed} as they were.`);
+  const bare = await site.query("SELECT title_mn FROM recipes WHERE user_id = ? AND about_mn IS NULL ORDER BY created_at DESC", user.id);
+  if (bare.length) console.log(`Still no about: ${bare.map((r) => r.title_mn).join(" · ")}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
