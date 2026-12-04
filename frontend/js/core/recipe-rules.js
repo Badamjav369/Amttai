@@ -7,6 +7,7 @@ import { RECIPE_CATEGORIES } from "../data/categories.js";
 export const UNITS = ["", "g", "kg", "ml", "l", "pcs", "tbsp", "tsp", "cup", "pinch", "slice", "clove"];
 export const LIMITS = {
   title: [3, 80],
+  about: [10, 300],
   minutes: [1, 600],
   kcal: [0, 5000],
   servings: [1, 20],
@@ -50,6 +51,7 @@ function int(v, [min, max], errors, field, { required = true } = {}) {
 export function validateRecipe(input = {}) {
   const errors = {};
   const title = text(input.title, LIMITS.title, errors, "title");
+  const about = text(input.about, LIMITS.about, errors, "about", { required: false }) || null; // optional
   const minutes = int(input.minutes, LIMITS.minutes, errors, "minutes");
   const servings = int(input.servings, LIMITS.servings, errors, "servings");
   const kcal = int(input.kcal, LIMITS.kcal, errors, "kcal", { required: false });
@@ -92,7 +94,7 @@ export function validateRecipe(input = {}) {
   else if (steps.length > LIMITS.steps[1]) errors.steps = "too_many";
 
   if (Object.keys(errors).length) return { ok: false, errors };
-  return { ok: true, value: { title, minutes, servings, kcal, cats, ingredients, steps } };
+  return { ok: true, value: { title, about, minutes, servings, kcal, cats, ingredients, steps } };
 }
 
 export function checkPhoto(file) {

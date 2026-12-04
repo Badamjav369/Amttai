@@ -652,6 +652,8 @@
   .recipe-hero__photo > .seal { position: absolute; top: 1.1rem; left: 1.1rem; z-index: 2; padding: 0.42rem 1rem 0.42rem 0.75rem; font-size: 0.82rem; }
   .recipe-hero--spotlight .recipe-hero__photo::after { border-color: rgb(255 226 150 / 0.9); }
   .recipe-hero__title { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.7rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; }
+  /* the cook's short word about the dish, under its name (only when there is one) */
+  .recipe-hero__about { max-width: 52ch; margin: -0.35rem 0 0.1rem; color: var(--text-muted-color); font-size: 1.05rem; line-height: 1.6; text-wrap: pretty; overflow-wrap: anywhere; }
   /* a person as the author (components/profile-hero.js byline): photo in their achievement frame, name, title, date */
   .byline { --medal: 3.4rem; display: flex; align-items: center; gap: 0.5rem; margin-block: 0.3rem; color: var(--text-muted-color); }
   .byline__face { display: block; margin-bottom: calc(var(--medal) * 0.1); }

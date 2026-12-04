@@ -1,4 +1,5 @@
-// Page: one recipe (/recipe/<id>). The photo (VIP / Онцлох get a seal and a golden or orange frame), the author
+// Page: one recipe (/recipe/<id>). The photo (VIP / Онцлох get a seal and a golden or orange frame), the cook's short
+// word about the dish under its name (only when they wrote one), the author
 // (photo in their achievement frame, name, title, Follow), the facts a cook decides on first (time, kcal, ingredients,
 // rating), then the ingredients (scaled to the servings you pick, ticked off as you go) beside the steps (the one to do
 // now stands out, times are marked), then the reviews (stars, words, a photo of the dish someone made from it) with
@@ -74,7 +75,7 @@ export async function view({ id }) {
 
   return {
     title: `${title} — ${SITE.name}`,
-    description: t("recipe.desc").replace("{title}", title).replace("{min}", r.minutes),
+    description: r.about ? tr(r.about) : t("recipe.desc").replace("{title}", title).replace("{min}", r.minutes),
     data: { recipe: r },
     html: html`
 <article class="recipe-page" data-tone="${r.tone}">
@@ -87,6 +88,7 @@ export async function view({ id }) {
     <div class="recipe-hero__body">
       <p class="recipe-hero__cats">${r.cats.map((c) => html`<a href="/recipes?cat=${c}">${t(`filter.${c}`)}</a>`)}</p>
       <h1 class="recipe-hero__title">${title}</h1>
+      ${r.about ? html`<p class="recipe-hero__about">${tr(r.about)}</p>` : ""}
       <div class="recipe-hero__author">
         ${byline({ id: r.author ? r.authorId : null, name: r.author || SITE.name, photo: r.authorPhoto }, authorAchievements, html`<time datetime="${r.createdAt}">${date}</time>`)}
         ${r.author && r.authorId && !isMine && account.user?.id !== r.authorId ? followButton(r.authorId) : ""}

@@ -70,6 +70,7 @@ export async function view({ id } = {}) {
         <div class="basics">
           <div class="basics__main">
             ${field({ name: "title", label: t("form.title"), control: html`<input class="input input--lg" id="f-title" name="title" autocomplete="off" maxlength="${LIMITS.title[1]}" placeholder="${t("form.titlePlaceholder")}" aria-describedby="f-title-error" required>` })}
+            ${field({ name: "about", label: t("form.about"), hint: t("form.optional"), control: html`<textarea class="input" id="f-about" name="about" rows="2" maxlength="${LIMITS.about[1]}" placeholder="${t("form.aboutPlaceholder")}" aria-describedby="f-about-error"></textarea>` })}
             <div class="field-grid">
               ${field({ name: "minutes", label: t("fact.time"), hint: t("unit.min"), control: number("minutes", ...LIMITS.minutes, "20") })}
               ${field({ name: "servings", label: t("fact.servings"), hint: t("unit.people"), control: number("servings", ...LIMITS.servings, "2") })}

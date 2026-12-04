@@ -68,8 +68,8 @@ export async function seed(env, { owner = null } = {}) {
     const author = r.author === "owner" ? top : users.find((u) => u.key === r.author);
     await db.batch([
       db
-        .prepare("INSERT INTO recipes (id, user_id, author, title_mn, title_en, tone, minutes, servings, kcal, photo, media_key, created_at, promo, promo_until) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .bind(r.id, userId[r.author], author.name, r.title.mn, r.title.en, r.tone, r.minutes, r.servings, r.kcal, key ? MEDIA_PREFIX + key : null, key, r.createdAt, r.promo ?? null, r.promo ? new Date(Date.now() + 30 * 864e5).toISOString() : null), // promo: test data for the paid places (30 days)
+        .prepare("INSERT INTO recipes (id, user_id, author, title_mn, title_en, about_mn, about_en, tone, minutes, servings, kcal, photo, media_key, created_at, promo, promo_until) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .bind(r.id, userId[r.author], author.name, r.title.mn, r.title.en, r.about?.mn ?? null, r.about?.en ?? null, r.tone, r.minutes, r.servings, r.kcal, key ? MEDIA_PREFIX + key : null, key, r.createdAt, r.promo ?? null, r.promo ? new Date(Date.now() + 30 * 864e5).toISOString() : null), // promo: test data for the paid places (30 days)
       ...r.cats.map((c, n) => db.prepare("INSERT INTO recipe_categories (recipe_id, category_id, position) VALUES (?, ?, ?)").bind(r.id, c, n)),
       ...r.ingredients.map(([amount, unit, mn, en], n) =>
         db.prepare("INSERT INTO ingredients (recipe_id, position, amount, unit, name_mn, name_en) VALUES (?, ?, ?, ?, ?, ?)").bind(r.id, n, amount, unit, mn, en),
